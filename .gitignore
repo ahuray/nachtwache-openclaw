@@ -1,0 +1,17 @@
+# OpenClaw main-agent personal files (this folder is also its workspace)
+BOOTSTRAP.md
+IDENTITY.md
+SOUL.md
+USER.md
+MEMORY.md
+/DREAMS.md
+memory/
+.openclaw/
+.claude/
+
+# Generated
+evidence/
+.tools/
+node_modules/
+__pycache__/
+.ruff_cache/

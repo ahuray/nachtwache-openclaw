@@ -1,0 +1,8 @@
+date: 2026-12-17T15:06Z
+kernel: 7.3.6-17-omarchy
+docker: 29.10.1
+node: v26.15.0
+OpenClaw 2026.12.14 (2b74bd8)
+openshell 0.1.12
+openshell-prover 0.1.12
+openshell gateway image: quay.io/ai-openshell/gateway:0.1.12

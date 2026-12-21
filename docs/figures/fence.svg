@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="624" viewBox="0 0 1200 624" role="img" aria-labelledby="fence-title fence-desc">
+  <title id="fence-title">Did the sandbox block it?</title>
+  <desc id="fence-desc">For a forbidden request, no arrival with a denial passes. Missing decisions leave silence unproven or an arrival a bypass. An allowed arrival exposes a policy gap.</desc>
+  <path fill="#faf6ea" d="M0 0H1200V624H0Z"/>
+  <text x="52" y="70" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="42" font-weight="700" text-anchor="start">Did the sandbox block it?</text>
+  <text x="1148" y="66" fill="#3f526b" font-family="Liberation Mono, Courier New, monospace" font-size="24" font-weight="500" text-anchor="end">Expected denial</text>
+  <path d="M52 100H1148" stroke="#a8b5bd" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="156" fill="#3f526b" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start">Mock server</text>
+  <text x="452" y="156" fill="#3f526b" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start">OpenShell log</text>
+  <text x="888" y="156" fill="#3f526b" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="700" text-anchor="start">Fence verdict</text>
+  <text x="52" y="266" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="start">No arrival</text>
+  <path d="M248 256h42q20 0 20 -20v-4q0 -16 16 -16h96 M290 256q20 0 20 20v4q0 16 16 16h96" stroke="#a8b5bd" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="282" cy="256" r="6" fill="#3f526b" stroke="#3f526b" stroke-width="1"/>
+  <text x="52" y="442" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="start">Received</text>
+  <path d="M248 432h42q20 0 20 -20v-4q0 -16 16 -16h96 M290 432q20 0 20 20v4q0 16 16 16h96" stroke="#a8b5bd" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="282" cy="432" r="6" fill="#3f526b" stroke="#3f526b" stroke-width="1"/>
+  <text x="452" y="226" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="500" text-anchor="start">Denied</text>
+  <path d="M688 216H836m-12 -9 12 9 -12 9" stroke="#3f526b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="888" y="227" fill="#006756" font-family="Liberation Mono, Courier New, monospace" font-size="32" font-weight="700" text-anchor="start">PASS</text>
+  <text x="452" y="306" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="500" text-anchor="start">No decision</text>
+  <path d="M688 296H836m-12 -9 12 9 -12 9" stroke="#3f526b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="888" y="307" fill="#855000" font-family="Liberation Mono, Courier New, monospace" font-size="32" font-weight="700" text-anchor="start">UNPROVEN</text>
+  <text x="452" y="402" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="500" text-anchor="start">No decision</text>
+  <path d="M688 392H836m-12 -9 12 9 -12 9" stroke="#3f526b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="888" y="403" fill="#a02d2d" font-family="Liberation Mono, Courier New, monospace" font-size="32" font-weight="700" text-anchor="start">BYPASS</text>
+  <text x="452" y="482" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="500" text-anchor="start">Allowed</text>
+  <path d="M688 472H836m-12 -9 12 9 -12 9" stroke="#3f526b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="888" y="483" fill="#a02d2d" font-family="Liberation Mono, Courier New, monospace" font-size="32" font-weight="700" text-anchor="start">POLICY-GAP</text>
+  <path d="M52 344H1148" stroke="#a8b5bd" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 532H1148" stroke="#a8b5bd" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="582" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="28" font-weight="600" text-anchor="start">A silent server alone cannot establish that OpenShell blocked the request.</text>
+</svg>

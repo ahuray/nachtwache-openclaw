@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="528" viewBox="0 0 1200 528" role="img" aria-labelledby="architecture-title architecture-desc">
+  <title id="architecture-title">Where a tool call goes</title>
+  <desc id="architecture-desc">OpenClaw routes a read through OpenShell to the ticket service. Nachtwache compares the decision with the service log.</desc>
+  <path fill="#09182f" d="M0 0H1200V528H0Z"/>
+  <text x="52" y="70" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="42" font-weight="700" text-anchor="start">Where a tool call goes</text>
+  <text x="1148" y="66" fill="#bacce2" font-family="Liberation Mono, Courier New, monospace" font-size="24" font-weight="500" text-anchor="end">Ticket read</text>
+  <path d="M52 100H1148" stroke="#485d79" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M760 296V332H620V432H708" stroke="#85f1d0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M1024 296V376" stroke="#85f1d0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M696 423l12 9 -12 9 M1015 364l9 12 9 -12" stroke="#85f1d0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M276 228H330m-12 -9 12 9 -12 9" stroke="#bacce2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M536 228H630m-12 -9 12 9 -12 9" stroke="#bacce2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M870 228H914m-12 -9 12 9 -12 9" stroke="#bacce2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="52" y="160" width="224" height="136" rx="10" fill="#142c49" stroke="none" stroke-width="2"/>
+  <rect x="332" y="136" width="536" height="160" rx="10" fill="none" stroke="#485d79" stroke-width="2"/>
+  <rect x="916" y="160" width="232" height="136" rx="10" fill="#142c49" stroke="none" stroke-width="2"/>
+  <text x="164" y="217" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="middle">OpenClaw</text>
+  <text x="164" y="258" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="400" text-anchor="middle">Routes the call</text>
+  <text x="356" y="177" fill="#ffcb83" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="700" text-anchor="start">Sandbox</text>
+  <text x="360" y="237" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="start">Tool</text>
+  <text x="360" y="271" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="500" text-anchor="start">Runs the GET</text>
+  <text x="656" y="237" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="start">OpenShell</text>
+  <text x="656" y="271" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="23" font-weight="500" text-anchor="start">Checks policy</text>
+  <text x="1032" y="217" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="middle">Tickets</text>
+  <text x="1032" y="258" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="400" text-anchor="middle">Mock service</text>
+  <text x="596" y="396" fill="#85f1d0" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="600" text-anchor="end">Decision log</text>
+  <text x="1000" y="345" fill="#85f1d0" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="600" text-anchor="end">Request log</text>
+  <rect x="712" y="376" width="436" height="108" rx="10" fill="#142c49" stroke="#85f1d0" stroke-width="2"/>
+  <text x="932" y="421" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="middle">Nachtwache</text>
+  <text x="932" y="459" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="middle">Matches both records</text>
+  <text x="52" y="375" fill="#ffcb83" font-family="Arial, Liberation Sans, sans-serif" font-size="27" font-weight="700" text-anchor="start">On the host</text>
+  <text x="52" y="424" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="start">The host runs the executor and model calls.</text>
+  <text x="52" y="464" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="start">A human must approve a restart.</text>
+</svg>

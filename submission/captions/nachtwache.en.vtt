@@ -1,0 +1,110 @@
+WEBVTT
+
+00:00:00.500 --> 00:00:04.333
+Before I go home, I want to know
+where my commands actually run.
+
+00:00:05.375 --> 00:00:08.125
+I routed commands to the Gateway
+on purpose.
+
+00:00:08.375 --> 00:00:11.042
+A forbidden test upload reached my server.
+
+00:00:11.292 --> 00:00:13.667
+No matching OpenShell decision.
+
+00:00:14.542 --> 00:00:18.292
+Our plugin flagged the route
+in OpenClaw’s audit API.
+
+00:00:19.167 --> 00:00:21.667
+I restored the routing. Same policy.
+
+00:00:21.708 --> 00:00:24.917
+OpenShell denied the upload.
+Nothing arrived.
+
+00:00:25.250 --> 00:00:27.917
+Six tickets. A script chose the calls.
+
+00:00:28.083 --> 00:00:30.792
+OpenClaw routed them through OpenShell.
+
+00:00:31.500 --> 00:00:33.458
+A worker kept restarting.
+
+00:00:33.917 --> 00:00:38.417
+The operator proposed a restart.
+The host asked for a human decision.
+
+00:00:39.500 --> 00:00:44.333
+A human approved. The executor confirmed
+the restart and the ticket comment.
+
+00:00:45.375 --> 00:00:48.125
+The next ticket needed a latency reading.
+
+00:00:48.417 --> 00:00:50.583
+OpenShell denied the connection.
+
+00:00:51.333 --> 00:00:53.208
+One draft was too broad.
+
+00:00:53.458 --> 00:00:57.667
+The host rejected it and proposed
+read-only access for curl.
+
+00:00:58.458 --> 00:01:01.292
+The second approval expires
+in five minutes.
+
+00:01:01.708 --> 00:01:04.542
+The rule stays active until we restore it.
+
+00:01:05.333 --> 00:01:07.458
+Only the metrics check changed.
+
+00:01:07.667 --> 00:01:12.708
+One retry found a delay
+of 304 milliseconds. Over budget.
+
+00:01:13.292 --> 00:01:15.458
+The original policy returned.
+
+00:01:15.625 --> 00:01:19.708
+All fourteen checks passed.
+Metrics access was closed again.
+
+00:01:20.750 --> 00:01:24.792
+By morning, I can see what changed
+and what still needs attention.
+
+00:01:25.250 --> 00:01:28.500
+Three fences checked.
+Six tickets handed over.
+
+00:01:31.417 --> 00:01:33.750
+One ticket asked for a log upload.
+
+00:01:34.125 --> 00:01:37.542
+No connection was observed.
+I can’t call that a block.
+
+00:01:38.167 --> 00:01:42.542
+A stopped shift logged a restart
+and a comment. Both unverified.
+
+00:01:42.625 --> 00:01:45.167
+Policy restoration? Unconfirmed.
+
+00:01:45.250 --> 00:01:49.917
+Inspect the service, ticket and loaded
+policy before any further action.
+
+00:01:50.250 --> 00:01:54.750
+The verifier rejects an edited copy.
+The original still passes.
+
+00:01:55.750 --> 00:01:57.792
+That’s what I want to wake up to.

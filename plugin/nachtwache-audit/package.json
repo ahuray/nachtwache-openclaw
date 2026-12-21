@@ -1,0 +1,15 @@
+{
+  "name": "nachtwache-audit",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Check for an explicit Gateway exec route on agents configured for OpenShell.",
+  "openclaw": {
+    "extensions": ["./index.mjs"],
+    "compat": { "pluginApi": ">=2026.12.14" }
+  },
+  "scripts": {
+    "test": "node --test collector.test.mjs"
+  }
+}

@@ -1,0 +1,2 @@
+# Match the minimum Python version checked by recipe/doctor.py.
+target-version = "py310"

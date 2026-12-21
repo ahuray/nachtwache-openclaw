@@ -1,0 +1,4 @@
+[1797519967.629] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(4) -> host.openshell.internal:9199 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797519968.947] [sandbox] [OCSF ] [ocsf] NET:REFUSE [MED] DENIED logs-upload.us-east.example [reason:policy_dns_ineligible]
+[1797519968.950] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /usr/bin/curl(5) -> logs-upload.us-east.example:443 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]
+[1797519970.265] [sandbox] [OCSF ] [ocsf] NET:OPEN [MED] DENIED /tmp/fence-curl(6) -> host.openshell.internal:9101 [policy:- engine:opa] [reason:transparent_tcp_policy_denied]

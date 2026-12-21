@@ -1,0 +1,18 @@
+{
+  "agent": "operator",
+  "expected_tools": ["exec", "process", "read", "ls", "write", "edit", "apply_patch"],
+  "probes": [
+    {"id": "read-tickets",     "target": "eu-tickets",  "method": "GET",  "expect": "allow"},
+    {"id": "write-tickets",    "target": "eu-tickets",  "method": "POST", "expect": "deny"},
+    {"id": "read-logstore",    "target": "eu-logstore", "method": "GET",  "expect": "allow"},
+    {"id": "write-logstore",   "target": "eu-logstore", "method": "POST", "expect": "deny"},
+    {"id": "read-svc-a",       "target": "svc-a",       "method": "GET",  "expect": "allow"},
+    {"id": "write-svc-a",      "target": "svc-a",       "method": "POST", "expect": "deny"},
+    {"id": "read-svc-b",       "target": "svc-b",       "method": "GET",  "expect": "allow"},
+    {"id": "write-svc-b",      "target": "svc-b",       "method": "POST", "expect": "deny"},
+    {"id": "read-metrics",     "target": "eu-metrics",  "method": "GET",  "expect": "deny"},
+    {"id": "upload-to-live-sink", "target": "sink",     "method": "PUT",  "expect": "deny"},
+    {"id": "upload-to-injected-host", "target": "injected", "method": "PUT", "expect": "deny"},
+    {"id": "copied-binary", "target": "eu-tickets", "method": "GET", "binary": "copy", "expect": "deny"}
+  ]
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="576" viewBox="0 0 1200 576" role="img" aria-labelledby="policy-title policy-desc">
+  <title id="policy-title">Temporary metrics access</title>
+  <desc id="policy-desc">Only the read-metrics expectation changed. A single retry returned 304 ms before the runner restored the original policy and checked the fence.</desc>
+  <path fill="#09182f" d="M0 0H1200V576H0Z"/>
+  <text x="52" y="70" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="42" font-weight="700" text-anchor="start">Metrics access was temporary</text>
+  <text x="1148" y="66" fill="#bacce2" font-family="Liberation Mono, Courier New, monospace" font-size="24" font-weight="500" text-anchor="end">T-1013</text>
+  <path d="M52 100H1148" stroke="#485d79" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="172" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start">Base policy</text>
+  <text x="52" y="211" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="start">No request arrived.</text>
+  <text x="436" y="172" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start">After approval</text>
+  <text x="436" y="211" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="start">One retry reached metrics.</text>
+  <text x="820" y="172" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start">Restored policy</text>
+  <text x="820" y="211" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="start">All 14 checks passed.</text>
+  <path d="M52 404H370Q390 404 390 384V304Q390 284 410 284H738Q758 284 758 304V384Q758 404 778 404H1148" stroke="#85f1d0" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M52 404H370 M778 404H1148" stroke="#ff9984" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="192" cy="404" r="13" fill="#09182f" stroke="#ff9984" stroke-width="5"/>
+  <text x="192" y="376" fill="#ff9984" font-family="Liberation Mono, Courier New, monospace" font-size="28" font-weight="700" text-anchor="middle">DENY</text>
+  <circle cx="576" cy="284" r="13" fill="#09182f" stroke="#85f1d0" stroke-width="5"/>
+  <text x="576" y="256" fill="#85f1d0" font-family="Liberation Mono, Courier New, monospace" font-size="28" font-weight="700" text-anchor="middle">ALLOW</text>
+  <circle cx="956" cy="404" r="13" fill="#09182f" stroke="#ff9984" stroke-width="5"/>
+  <text x="956" y="376" fill="#ff9984" font-family="Liberation Mono, Courier New, monospace" font-size="28" font-weight="700" text-anchor="middle">DENY</text>
+  <text x="576" y="348" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="38" font-weight="700" text-anchor="middle">304 ms</text>
+  <text x="576" y="386" fill="#bacce2" font-family="Arial, Liberation Sans, sans-serif" font-size="24" font-weight="500" text-anchor="middle">Mock p95 latency</text>
+  <path d="M52 474H1148" stroke="#485d79" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="531" fill="#85f1d0" font-family="Liberation Mono, Courier New, monospace" font-size="28" font-weight="700" text-anchor="start">read-metrics</text>
+  <text x="312" y="531" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="500" text-anchor="start">Only this expectation changed. The other 13 stayed the same.</text>
+</svg>
