@@ -343,8 +343,12 @@ separate effects and the final handover digest as applicable. A missing
 effect after an execution request requires investigation. `handover.md`
 puts observed outcomes above quoted, unreviewed agent notes. These files
 are local working evidence until the host publishes the manifest in flow 4.
-With policy review enabled the runner completes flow 3 before writing
-the final handover. Otherwise T-1013 stays pending.
+With review enabled, a confirmed restart and an observed metrics denial
+allow the runner to enter flow 3 before writing the final handover.
+If the human declines the restart, the initial metrics check still runs
+but the host skips the second approval. The recorded policy value stays
+`pending`. The presenter distinguishes that case from a confirmed restart
+with review disabled.
 
 ## Flow 3: a policy change while the agent runs
 
@@ -525,7 +529,10 @@ for the limits of these checks.
 
 ### Reading an incomplete shift
 
-`make report` selects `evidence/latest`, the **last started** shift.
+`make report` reads `evidence/latest`. Live shifts select themselves at
+startup. Rehearsals select `evidence/last-demo` and only move `latest` in
+an empty checkout or after fully verifying an existing synthetic selection.
+The host serializes these pointer updates with a lock on the directory.
 The presenter checks that selection again before printing. Explicit
 `PACK=...` selects one directory, even when a newer shift exists.
 Neither option updates the pointer. The [examples](docs/reports.md)
@@ -548,7 +555,10 @@ show both paths and their exit statuses.
    before the executor consumes a restart grant. For a policy change it
    logs `policy_requested` after consuming the grant and before submitting
    the replacement. If the journal ends at policy approval, use of that
-   grant is unknown.
+   grant is unknown unless a validated pre-dispatch stop records expiry.
+   Invalid input, end of input, an unrelated or invalid proposal and expiry
+   are terminal `blocked` records at specific review steps. The reader
+   rejects contradictory or out-of-order events.
 3. Missing, unsafe or inconsistent evidence yields a fixed diagnostic.
    Failed sealed verification cannot enter the unsealed path. A missing
    effect after dispatch stays unknown. A restoration record and a
@@ -557,6 +567,86 @@ show both paths and their exit statuses.
 
 The presenter has no repair, retry, approval or sealing operation. Offline
 checks can run the pinned local policy tools. They need no Gateway or model.
+
+The executor reports a confirmed restart to the host before attempting
+the comment. The host writes and syncs `restart-confirmed.json`, bound to
+that dispatch, and removes it once it has flushed the combined effects.
+An interrupted reader checks the receipt against the proposal, approval,
+shift, mode and times. The restart alone tells it nothing about the comment.
+A stop before acknowledgement or failure to save the receipt can still
+leave the outcome unknown. Completed packs use the original format.
+
+The host finishes each local report, policy copy and log stream before
+handling an interrupt. Network calls and offline replay remain interruptible.
+The final manifest write, link, temporary-file cleanup and directory sync
+also run together. An interruption or sync error can still leave the
+command with a nonzero exit after the manifest appears. The host checks
+for that entry before appending a stop. If it exists or cannot be checked,
+the host leaves the journal untouched and asks for explicit verification.
+Only the verifier can establish whether the saved pack is internally
+consistent. A hard kill or storage failure can still leave incomplete data.
+
+### Reading several shifts
+
+The [shift inbox](pack/inbox.py) uses the same snapshot readers for all
+recognized shift directories, including dated archives under `stopped/`.
+It compares the directory lists, file metadata, selection and local policy
+version before and after the scan. A detected change discards the view.
+This is a set of bounded snapshots. It cannot provide an atomic transaction
+across live writers or attest to the current service state. A malformed
+sealed pack remains unavailable. Summaries contain only fixed labels and
+validated fields. The optional HTML includes escaped report text generated
+from the same bytes. [Usage and exit codes](DEMO.md#read-the-shift-inbox).
+
+The inbox treats an explicit stop without `execution_requested` differently
+from an unfinished journal. An operator-turn admin observation, a recorded
+dispatch or an incomplete shift keeps the higher inspection priority.
+Absence of a dispatch record cannot establish that the service is unchanged.
+An unresolved policy takes precedence. No ranking changes the verdict.
+
+An unrelated regular file in the root makes the view partial. The reader
+compares its name and file metadata across both directory scans without
+opening it or displaying its name. The command returns 2 even if every
+recognized shift verified. Links, special files, unrecognized directories,
+duplicate IDs and the existing inventory bounds still block a full scan.
+
+### Current mock state
+
+The separate [human readout](shift/status.py) runs only on explicit
+request under the same exclusive lock as the shift. It uses local process
+and listener ownership, a Docker container label and ID, the checked
+`nightshift` profile, the current operator sandbox and stable policy
+readbacks to limit the scope. It reads two catalog resources on loopback.
+The mock recorder logs the reads. The helper has no route to a change
+request, grant or repair and never writes to an evidence pack. A current
+healthy worker cannot identify who restarted it or when. After teardown,
+only saved evidence remains. [Operator instructions](DEMO.md#check-current-mock-state).
+
+The optional `--compare` accepts one explicit, stopped, unsealed
+journal. It validates a bounded snapshot and prints the alert before
+requesting current state. Recorded offline observations, a missing
+opening identity or a different sandbox prevent the two GETs. A matching
+name cannot establish continuity. The reader checks the journal again
+before showing the observation. Different bytes or a new manifest
+suppress the current readings. A comparison cannot clear a stop. The
+offline report and inbox never contact the stack.
+
+### Comparing a saved listener log
+
+The [offline comparison](examples/reconcile.py) reads an explicitly
+selected stopped journal and a separate, bounded raw mock listener log.
+It preserves the alert and reports arrivals independently. The approved
+request body and path determine the correlation value. The restart must
+match its loopback peer, method, port, path, body length and dispatch
+window. The comment can only follow that restart. Extra traffic during
+dispatch, ambiguous ordering, a conflict with a saved executor window
+or changing inputs make the comparison unavailable.
+
+The listener records requests before authorization or service handling.
+The files cannot establish who sent a request, whether a change took
+effect or whether a record was omitted. The comparison never accesses
+the current stack, approval ledger or executor key. It has no success
+verdict and never changes the journal or the default selection.
 
 ## Repository layout
 

@@ -175,6 +175,31 @@ class RecipeTests(unittest.TestCase):
         self.assertFalse((self.root / "unexpected-openclaw").exists())
         self.assertNotIn("plugins install", (self.root / "recipe/up.sh").read_text())
 
+    def test_up_stops_before_doctor_if_an_existing_service_cannot_be_identified(self):
+        recipe = self.root / "recipe"
+        shutil.copy(ROOT / "recipe/up.sh", recipe)
+        (recipe / "common.sh").write_text("""
+RUN="$HOME/.tools/run"
+service_running() {
+    if [[ $1 == "$UNKNOWN" ]]; then return 2; fi
+    return 1
+}
+python3() { echo doctor-was-called > "$HOME/trace"; return 42; }
+""")
+        for service in ("openclaw-gateway", "model", "mock"):
+            marker = self.root / ".tools/run" / (service + ".pid")
+            marker.write_text("12345")
+            with self.subTest(service=service):
+                result = subprocess.run(
+                    ["bash", "recipe/up.sh"], cwd=self.root, env=dict(self.env, UNKNOWN=service),
+                    capture_output=True, check=False, text=True, timeout=5,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse((self.root / "trace").exists())
+                self.assertIn("Cannot confirm " + service, result.stderr)
+                self.assertEqual(marker.read_text(), "12345")
+                self.assertFalse(self.profile.exists())
+
     @unittest.skipUnless(shutil.which("jq"), "nightshift config checks require jq")
     def test_up_rechecks_profile_and_install_before_releasing_cleanup_trap(self):
         """A change during Gateway startup must tear down, never announce readiness."""

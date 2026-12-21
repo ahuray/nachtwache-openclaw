@@ -62,7 +62,7 @@ def checks():
     yield sys.version_info >= (3, 10), f"Python 3.10+ (found {platform.python_version()})"
     commands = [
         "bash", "docker", "node", "openclaw", "ssh", "jq", "ss", "curl",
-        "tar", "sha256sum", "make", "flock", "awk", "nohup", "base64", "timeout", "setsid", "env",
+        "tar", "sha256sum", "make", "flock", "awk", "grep", "nohup", "base64", "timeout", "setsid", "env",
     ]
     missing = [name for name in commands if not shutil.which(name)]
     yield not missing, "missing commands: " + " ".join(missing) if missing else "required commands on PATH"

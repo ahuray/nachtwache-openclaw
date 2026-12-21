@@ -19,10 +19,12 @@ from fence.runtime import policy_version
 from shift import approval, operator
 from shift.observations import assess
 from shift.review import rejection_reason
-from shift.runner import render_handover
+from shift.runner import RESTART_RECEIPT, render_handover
 
 from . import ocsf, replay, turns
 from .restart import verify_restart
+
+REVIEW_STOPS = ("invalid_input", "end_of_input", "expired")
 
 
 def _fields(row, names):
@@ -246,21 +248,42 @@ class _Reader:
         require(row["decision"] == "approved" and isinstance(row["approval"], dict), "unexpected decision")
         return row["approval"]
 
+    def blocked(self, scope, reasons, *, issued=None):
+        """Only terminal, pre-dispatch failures at this exact workflow step."""
+        if self.peek()["kind"] != "blocked":
+            return False
+        # A prompt can expire without a grant. Its clock cannot have
+        # started before the host recorded the proposal or candidate.
+        earliest = int(self.time) if issued is None else issued
+        row = self.take("blocked", "scope reason")
+        require(row["scope"] == scope and row["reason"] in reasons, "unexpected review stop")
+        if row["reason"] == "expired":
+            require(row["time"] >= earliest + 300, "approval not expired at recorded stop")
+        return True
+
     def restart(self, base):
+        if self.blocked("restart", ("invalid_proposal", "wrong_incident")):
+            return None
         proposal = self.take("proposal", "action subject")
         action = proposal["action"]
         digest = approval.subject(action)
         require(proposal["subject"] == digest and (action["target"], action["ticket"]) == ("svc-b", "T-1007"),
                 "unexpected restart proposal")
+        if self.blocked("restart", REVIEW_STOPS):
+            return None
         grant = self.decision("decision", digest)
         if grant is None:
             return "declined"
         issued = approval.validate_restart_record(grant, action, base["sandbox"])
         require(int(proposal["time"]) <= issued <= self.seen["decision"]["time"] < issued + 300,
                 "invalid approval time")
+        if self.blocked("restart", ("expired", "invalid_proposal"), issued=issued):
+            return None
         request = self.take("execution_requested", "subject")
         require(request["subject"] == digest and issued <= request["time"] < issued + 300,
                 "conflicting executor request or expired approval")
+        if self.blocked("restart", ("expired",), issued=issued):
+            return None
         effects = self.take("effects", None)
         restart, comment = effects["restart"], effects["comment"]
         keys = "target ticket restart comment"
@@ -274,8 +297,7 @@ class _Reader:
         require(effects["state"] == "healthy", "conflicting restart result")
         if comment != "confirmed":
             _fields(effects, keys + " state")
-            # The executor records an uncertain comment on failure. An
-            # interruption between the two operations leaves no effects row.
+            # A failed comment can follow a confirmed restart.
             require(comment == "unknown", "invalid comment result after confirmed restart")
             return None
         _fields(effects, keys + " state consumed_at")
@@ -288,7 +310,8 @@ class _Reader:
         chunks = set()
         eligible = []
         while self.peek()["kind"] == "draft_rejected":
-            row = self.take("draft_rejected", "chunk_id metrics reason")
+            key = f"draft_{len(chunks)}" if chunks else "draft_rejected"
+            row = self.take("draft_rejected", "chunk_id metrics reason", key=key)
             chunk = row["chunk_id"]
             revision.candidate(base["sandbox"], chunk, base["policy_hash"])
             require(type(row["metrics"]) is bool and row["reason"] == rejection_reason(row["metrics"])
@@ -304,6 +327,8 @@ class _Reader:
                 "unbound policy candidate")
         _, proof = revision.check_candidate()
         replay.same(item["prover"], proof, "candidate proof mismatch")
+        if self.blocked("policy", REVIEW_STOPS):
+            return None
         grant = self.decision("policy_decision", candidate["subject"])
         if grant is None:
             return "declined"
@@ -313,6 +338,8 @@ class _Reader:
         require(int(item["time"]) <= issued <= decided < issued + 300
                 and grant["nonce"] != self.seen["decision"]["approval"]["nonce"],
                 "conflicting policy grant")
+        if self.blocked("policy", ("expired",), issued=issued):
+            return None
         request = self.take("policy_requested", "revision")
         change = revision.validate_revision(request["revision"], base["sandbox"], revision.METRICS_HASH)
         require(change["approval"] == grant and change["candidate"] == candidate
@@ -455,10 +482,41 @@ def _logs(files, seen, reports):
         ocsf.correlate(windows, base["sandbox"], records, legacy_http=legacy)
 
 
+def _restart_receipt(data, seen, stopped):
+    """Bind the intermediate receipt to the one reviewed dispatch, never to a free-text error."""
+    receipt = strict_json(data)
+    fields(receipt, "shift mode time subject consumed_at")
+    request = seen["execution_requested"]
+    grant = seen["decision"]["approval"]
+    expires = datetime.fromisoformat(grant["expires_at"].replace("Z", "+00:00")).timestamp()
+    used = receipt["consumed_at"]
+    recorded = timestamp(receipt["time"])
+    require(all(receipt[k] == request[k] for k in ("shift", "mode", "subject"))
+            and request["time"] < recorded < 253402300800
+            and type(used) is int and int(request["time"]) <= used <= recorded and used < expires
+            and (not stopped or recorded < stopped["time"]), "unbound restart receipt")
+    if "effects" in seen:
+        effects = seen["effects"]
+        require(effects["restart"] == "confirmed" and recorded < effects["time"]
+                and effects.get("consumed_at", used) == used, "conflicting restart receipt")
+    seen[RESTART_RECEIPT] = dict(receipt, kind="restart_confirmed")
+
+
+def recorded_effects(rows):
+    """Use only the parsed journal. A restart receipt says nothing about a comment."""
+    if "effects" in rows:
+        return rows["effects"]
+    if RESTART_RECEIPT in rows:
+        return {"restart": "confirmed", "comment": "unknown"}
+    return {}
+
+
 def _auxiliary(reader, stopped):
     """Reject contradictions in surviving files. A saved failed fence can lack a journal row."""
     files, seen = reader.files, reader.seen
     allowed = {"events.jsonl", "fence.json"}
+    if next(reversed(seen), None) in ("execution_requested", "effects"):
+        allowed.add(RESTART_RECEIPT)
     if "metrics" in seen:
         allowed.add("handover.md")
     if "draft_rejected" in seen:
@@ -504,6 +562,8 @@ def _auxiliary(reader, stopped):
         reports[name] = report
     if "handover" in seen:
         _logs(files, seen, reports)
+    if RESTART_RECEIPT in files:
+        _restart_receipt(files[RESTART_RECEIPT], seen, stopped)
 
 
 def journal(files, directory):

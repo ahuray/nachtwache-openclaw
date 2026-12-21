@@ -10,6 +10,10 @@ import sys
 import tempfile
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from time import monotonic
+
+BROWSER_TIMEOUT = 20
+CALLBACK_TIMEOUT = 5
 
 SCRIPT = b"""(async () => {
   const pk = globalThis.PublicKeyCredential;
@@ -29,6 +33,7 @@ PAGE = b'<!doctype html><meta charset="utf-8"><body><script>' + SCRIPT + b'</scr
 
 class CapabilityServer(ThreadingHTTPServer):
     def __init__(self):
+        self.reply_started = threading.Event()
         self.ready = threading.Event()
         super().__init__(("127.0.0.1", 0), Handler)
 
@@ -41,6 +46,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(404)
             return
         if self.path == "/ready":
+            self.server.reply_started.set()
             self.send_response(204)
             self.end_headers()
             self.server.ready.set()
@@ -53,7 +59,7 @@ class Handler(BaseHTTPRequestHandler):
         # Keep the document loading until the asynchronous checks settle.
         # A fixed virtual-time budget can finish before browser IPC does.
         self.wfile.write(PAGE)
-        self.server.ready.wait(timeout=5)
+        self.server.ready.wait(timeout=CALLBACK_TIMEOUT)
 
     def log_message(self, *_):
         pass
@@ -76,13 +82,17 @@ def browser():
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
         try:
+            deadline = monotonic() + BROWSER_TIMEOUT
             proc = subprocess.run(cmd, env=env, cwd=home, capture_output=True, check=True,
-                                  stdin=subprocess.DEVNULL, timeout=20)
+                                  stdin=subprocess.DEVNULL, timeout=BROWSER_TIMEOUT)
         finally:
             server.shutdown()
             thread.join()
     match = re.search(rb"<body>(\{[^<>]+\})</body>", proc.stdout)
-    if not server.ready.is_set() or not match:
+    # The client can finish reading the 204 before the worker sets ready.
+    # Joining the accept loop doesn't join that worker. Keep the original deadline.
+    remaining = max(0, min(CALLBACK_TIMEOUT, deadline - monotonic()))
+    if not match or not server.reply_started.is_set() or not server.ready.wait(timeout=remaining):
         raise ValueError("incomplete browser response")
     data = json.loads(match[1])
     if (set(data) != {"secureContext", "webAuthn", "userVerifyingPlatformAuthenticator",

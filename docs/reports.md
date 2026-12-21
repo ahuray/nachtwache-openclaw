@@ -5,15 +5,20 @@ output keeps the original observation times in UTC and omits the random
 shift IDs. Your run will have its own IDs and times. All services are mocks.
 
 ```sh
-make demo
-make report
-python3 -m tests.report_demo --interrupted
+make demo &&
+  pack="evidence/$(cat evidence/last-demo)" &&
+  make report PACK="$pack" &&
+  python3 -m tests.report_demo --interrupted
 ```
 
-`make demo` selects a new synthetic shift in this checkout. Running
-`make report` alone reads the **last started** shift, even when it stopped.
-To inspect another run without changing the selection, pass its directory
-to `make report PACK="$pack"` or `python3 -m pack report --pack "$pack"`.
+`make demo` always records the new rehearsal in `evidence/last-demo`.
+`make report` alone reads `evidence/latest`, even when that shift stopped.
+Rehearsals can select themselves only on a fresh checkout or after
+verifying a previously selected synthetic pack. A live shift selects itself
+when it starts. Run `make inbox` to include earlier shifts and archived stops.
+To inspect another run without changing the selection, [choose the exact
+row from that inbox](../DEMO.md#read-a-report). The variable in the
+example above still points to the rehearsal.
 Keep the original directory name and the [pinned tools](../DEMO.md#clean-checkout-rehearsal).
 
 ## When a shift stops
@@ -22,21 +27,27 @@ Keep the original directory name and the [pinned tools](../DEMO.md#clean-checkou
 Here the executor recorded two effects before the journal stopped. A
 second restart could repeat work. The last policy state is unknown.
 Missing restoration evidence cannot tell you whether the rule is still active.
+If you still have the original idle mock stack, [compare this kind of alert
+with current readings](../DEMO.md#check-current-mock-state). A healthy
+reading cannot clear the earlier stop.
 
 ```text
 SYNTHETIC · Simulated operator, approvals and restoration failure.
 
 Nachtwache · Attention required             STOPPED · UNSEALED
 The shift stopped after a recorded change. Full verification unavailable.
-Shift [synthetic ID] · Last event 2026-12-20 22:14:36 UTC
-source unconfirmed · REPLAY recorded
+Shift [synthetic ID] · Last event 2026-12-21 11:13:49 UTC
+source unconfirmed · REPLAY recorded · Script chose calls
 
 Recorded in the incomplete journal · unverified
-  Mock svc-b restart    Executor recorded confirmation
-  T-1007 comment        Executor recorded confirmation
+  Mock svc-b restart    Executor recorded confirmation · unverified
+  T-1007 comment        Executor recorded confirmation · unverified
   Original policy       Restoration unconfirmed
   Closing fence         No closing fence recorded
 
+  Last operator turn    Final notes · completed
+  Turn observations     0 matched reads · 0 arrivals
+  Draft rejections      2 recorded
   Restart proposal      Recorded
   Restart decision      Approved
   Executor dispatch     Requested
@@ -64,6 +75,13 @@ Declining prevents the executor from acting. An unexpected request might
 still have reached a mock. An arrival alone cannot identify the sender or
 tell you whether the mock changed.
 
+If a restart was acknowledged just before the interruption, the alert can
+carry that confirmation while leaving the comment unknown. Look at the
+last recorded operator turn, its reads and arrivals, and the number of draft
+rejections. A rejected draft and a submitted replacement are different events.
+An expired grant, an unrelated proposal and an invalid confirmation can stop
+the shift before dispatch. A missing result alone never establishes this.
+
 ## When a shift verifies
 
 Check the mock restart and comment separately. Verify whether metrics
@@ -71,10 +89,16 @@ access was restored, declined or left pending. Treat the six operator notes
 as leads to investigate. In particular, a recorded absence of traffic
 during operator turns differs from a denial during a deliberate fence test.
 
+If the restart was confirmed and the report says metrics review is
+pending, keep T-1013 open. The shift finished without a decision on
+metrics access. There is no prompt to resume. Repeating the shift could
+repeat the restart and comment. If the restart was declined, the host
+never offered the metrics approval.
+
 ```text
-Nachtwache · Morning report                  SYNTHETIC · REPLAY
+Nachtwache · Morning report    SYNTHETIC · REPLAY · Script chose calls
 Six tickets handed over. Temporary metrics access closed.
-Shift [synthetic ID] · Handover recorded 2026-12-20 22:07:50 UTC
+Shift [synthetic ID] · Handover recorded 2026-12-21 11:13:44 UTC
 
 Checked against the recorded evidence
   T-1007   Mock svc-b restart confirmed. Ticket comment confirmed.
@@ -115,3 +139,23 @@ Operator notes · unreviewed · Check before acting
 GNU Make returns 2 for either nonzero Python exit. The report never substitutes
 a different run or treats a failed sealed verification as an unsealed alert.
 Use [the verifier](../DEMO.md#verify-or-repeat-the-copy-check) for the full check.
+
+## More than one shift
+
+The [shift inbox](../DEMO.md#read-the-shift-inbox) lists each shift separately.
+In HTML, **Selected as default report** marks the shift that the evidence
+root's `latest` file points to. Another shift may need attention first.
+A later success cannot settle a different shift's missing restoration record.
+Inspect possible changes ahead of a stop with no recorded dispatch.
+An unfinished journal can still grow. It stays in the higher inspection
+group. A partial inbox can list genuine stops and still return exit 2.
+Compare the IDs, times, restart and comment before accepting a handover.
+Keep the output private. The optional local HTML contains unreviewed notes.
+
+## What survives teardown?
+
+If you kept the original mock listener log, you can still ask **did the
+comment request arrive?** [Compare it with the stopped journal](../DEMO.md#after-teardown).
+The log records the request before the mock decides whether to accept it.
+Even two matching arrivals leave the alert unverified. Only the original
+mock state can show what the worker and ticket look like now.

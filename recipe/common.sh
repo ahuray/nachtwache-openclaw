@@ -112,26 +112,51 @@ check_profile() {
 # A stale PID file must never let make down signal another process.
 process_start() {
   # /proc/PID/stat field 22, after stripping PID and the parenthesized name.
-  awk '{sub(/^.*\) /, ""); if ($1 != "Z") print $20}' "/proc/$1/stat" 2>/dev/null
+  # Distinguish a vanished process from a failed reader, even if it printed data.
+  local stamp
+  stamp=$(awk -v path="/proc/$1/stat" 'BEGIN {
+    if ((getline < path) < 0) {print "missing"; exit}
+    if (!sub(/^[0-9]+ \(.*\) /, "") || $20 !~ /^[0-9]+$/) exit 2
+    print ($1 == "Z" ? "zombie" : $20)
+  }' 2>/dev/null) || return 2
+  if [[ "$stamp" == zombie || ( "$stamp" == missing && -r /proc/self/stat && ! -e /proc/$1 ) ]]; then
+    return 1
+  fi
+  [[ "$stamp" =~ ^[0-9]+$ ]] || return 2
+  printf '%s\n' "$stamp"
 }
 
-service_running() {
-  local pid start
-  [[ -s "$RUN/$1.pid" && -s "$RUN/$1.start" ]] || return 1
-  pid=$(<"$RUN/$1.pid")
-  start=$(<"$RUN/$1.start")
-  [[ "$pid" =~ ^[1-9][0-9]+$ && "$start" =~ ^[0-9]+$ && "$(process_start "$pid")" == "$start" ]]
+# 0: matching live PID. 1: no record or definitely stale. 2: identity unknown.
+service_pid() {
+  local marker="$RUN/$1" pid start current
+  if [[ ! -e "$marker.pid" && ! -L "$marker.pid" && ! -e "$marker.start" && ! -L "$marker.start" ]]; then
+    return 1
+  fi
+  [[ -f "$marker.pid" && ! -L "$marker.pid" && -f "$marker.start" && ! -L "$marker.start" ]] || return 2
+  pid=$(<"$marker.pid") || return 2
+  start=$(<"$marker.start") || return 2
+  [[ "$pid" =~ ^[1-9][0-9]+$ && "$start" =~ ^[0-9]+$ ]] || return 2
+  current=$(process_start "$pid") || return "$?"
+  [[ "$current" =~ ^[0-9]+$ ]] || return 2
+  [[ "$current" == "$start" ]] || return 1
+  printf '%s\n' "$pid"
 }
+
+service_running() { service_pid "$1" >/dev/null; }
 
 stop_service() {
-  local name=$1
-  if service_running "$name"; then
-    kill "$(<"$RUN/$name.pid")" || return 1
-    for _ in {1..100}; do service_running "$name" || break; sleep 0.2; done
-    if service_running "$name"; then
-      echo "$name did not stop" >&2
-      return 1
-    fi
+  local name=$1 pid status=0
+  pid=$(service_pid "$name") || status=$?
+  if [[ "$status" == 0 ]]; then
+    kill "$pid" || return 1
+    for _ in {1..100}; do
+      sleep 0.2
+      service_running "$name" || { status=$?; break; }
+    done
+  fi
+  if [[ "$status" != 1 ]]; then
+    echo "Cannot confirm $name stopped. Retaining ownership records." >&2
+    return 1
   fi
   rm -f "$RUN/$name.pid" "$RUN/$name.start"
 }
@@ -171,8 +196,13 @@ wait_ready() {
 }
 
 restart_gateway() {
+  local listeners
   stop_service openclaw-gateway || return 1
-  if [[ -n "$(ss -H -ltn "sport = :$PORT")" ]]; then
+  listeners=$(ss -H -ltn "sport = :$PORT") || {
+    echo "Port $PORT lookup failed. Refusing to restart the gateway." >&2
+    return 1
+  }
+  if [[ -n "$listeners" ]]; then
     echo "Port $PORT already in use" >&2
     return 1
   fi

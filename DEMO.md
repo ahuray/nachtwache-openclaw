@@ -9,6 +9,8 @@
 | To see | Start here |
 | --- | --- |
 | What the morning operator should check | [Both report examples](docs/reports.md) |
+| Decide which changes to allow | [Two-minute terminal workshop](#review-a-shift-yourself) |
+| Take over a stopped shift | [Shift inbox](#read-the-shift-inbox) and [original stack](#check-current-mock-state) |
 | The judge path with no account or Docker | [Clean checkout rehearsal](#clean-checkout-rehearsal) |
 | How declines differ from interrupted shifts | [Four cases](#four-case-test-demo) and [recorded stops](#late-runs-on-17-december) |
 | Actual routing and enforcement in the mock workflow | [Live results](#live-qualification) and [isolated setup](#live-prerequisites) |
@@ -21,7 +23,9 @@ that anyone with the prerequisites below can run.
 
 ## Interactive presentation
 
-Open [the night shift](docs/night-shift.html) from a local checkout. The
+Open [the published walkthrough](https://ahuray.github.io/nachtwache-openclaw/)
+or open `docs/night-shift.html` from a local checkout. For a scalable text
+edition of both cuts, open `docs/transcript.html`. The
 page loads its artwork, diagrams, fonts and the redacted captioned MP4
 from this checkout. No server, sandbox, model or account is required.
 Keep the `docs/` and `submission/` folders together. The HTML source view
@@ -33,6 +37,9 @@ page shows a short text edition.
   The ten pages reflect your current selections.
 - Select an observation, a ticket or a policy phase to inspect it. Select
   a diagram to enlarge it. **Film** opens the recording. Escape closes it.
+- The final scene asks what to do before repeating a change. Open the two
+  reports or choose a film timestamp. On a small screen, use **Read this
+  scene** for a larger transcript. Page Down and Space scroll overflowing text.
 - Scene 2 covers a separate host control. Scene 3 illustrates verdicts,
   and scene 7 labels the synthetic decline. The other results refer to the
   recorded runs described below. The presentation cannot execute a change.
@@ -50,15 +57,18 @@ following from the project root on a writable filesystem that allows
 execution and SQLite locking. Loopback must be available. No Docker,
 OpenClaw, Node, browser, model login or paid service is required.
 
-Start with the rehearsal, both reports and the original verification.
-The first block should finish without errors.
+For a quick first look, run `make demo` and copy its last line on success.
+That Python command opens this rehearsal's report by its exact directory,
+even if a different shift is selected. [Compare the two reports](docs/reports.md).
+For the full sequence use the block below. Each step requires the previous
+one to succeed. It reads the pack created by this rehearsal.
 
 ```sh
-make demo
-pack="evidence/$(cat evidence/latest)"
-make report PACK="$pack"
-python3 -m tests.report_demo --interrupted
-make verify PACK="$pack"
+make demo &&
+  pack="evidence/$(cat evidence/last-demo)" &&
+  make report PACK="$pack" &&
+  python3 -m tests.report_demo --interrupted &&
+  make verify PACK="$pack"
 ```
 
 Run the next command separately. It must reject the disposable copy
@@ -84,17 +94,30 @@ make verify PACK="$pack"
 | 1:00 | Both reports | A verified morning report and a separate, unverified interruption alert. The example wrapper checks the warning and unchanged inputs. |
 | 1:00 | Verify, copy test, verify | The original passes before and after the expected `sink.jsonl` mismatch. |
 
-This leaves 3:31 of a ten-minute visit for reading. Network speed affects
+This leaves 3:31 of a ten-minute visit for reading or the optional
+[two-minute workshop](#review-a-shift-yourself). Network speed affects
 the first download. After provisioning, the commands need no external
 network access. Live setup and qualification are timed separately.
 
-On 21 December a clean extraction of the **source and media archive**
+**Revised rehearsal, 21 December.** On one Linux x86_64 laptop, a clean
+archive with Python 3.14.10 and an empty home took **9.117 seconds**
+including the download. The six command times were 6.528 s for `make demo`,
+0.475 s for its specific report, 1.144 s for the interrupted example,
+then 0.325 s, 0.326 s and 0.319 s for verify, expected rejection and
+verification again. The same six steps with prepared tools on Python
+3.10.21 took 9.648 s in an isolated single-CPU run. These figures
+exclude playback, reading time and live setup.
+
+<details>
+<summary>Measurements on the first public release</summary>
+
+On 21 December a clean extraction of the **original challenge archive**
 with Python 3.14.10, an empty home and no prepared tools took
 **18.723 seconds** for the six commands below. This excludes the film,
 reading time and live setup. These are measurements on one Linux x86_64
 laptop. Two earlier cold runs took 13.461 and 14.205 seconds. First
-download time can vary. The measured archive predates this documentation
-update. Its 90 runtime files match the live recheck.
+download time can vary. These measurements and the compatibility runs
+below refer to the first public release, before the inbox and workshop.
 
 | Command | Elapsed | Result |
 | --- | ---: | --- |
@@ -116,7 +139,7 @@ With the tools prepared, the three judge blocks and optional offline
 comparisons also passed with Node, npm, Git, Docker, `jq`, `flock`
 and OpenClaw absent from `PATH`.
 
-We also repeated the current Python checks in a disposable Ubuntu 24.04.5
+We also repeated the original Python checks in a disposable Ubuntu 24.04.5
 container on the same laptop, with only loopback, a non-root account,
 no Docker socket and an empty home. We supplied Python 3.12.14,
 GNU Make 4.4.1, `jq` 1.8.2 and both 0.1.12 binaries offline. The first
@@ -127,17 +150,86 @@ and the exact copy rejection with original verification before and after.
 We ran the collector tests separately on the host. A second physical
 machine and aarch64 remain **[unverified]**.
 
-### Read a report
+</details>
 
-`make report` selects the **last started** shift in this checkout.
-Starting `make demo` or `make pack` selects a fresh synthetic shift.
-Use an explicit path to inspect a particular directory without changing
-the selection. Keep the directory name when moving a copy to a clean
-checkout. Never mix live evidence with a synthetic rehearsal.
+### Review a shift yourself
+
+**A worker is stuck. Will refusing the second request undo the first?**
+After `make demo` or `make tools`, run this two-minute exercise in a
+terminal. On your own, predict the outcome before you answer. In pairs,
+let one person review and the other take over from the report alone.
 
 ```sh
-make report PACK="$pack"
-python3 -m pack report --pack "$pack"
+make workshop
+```
+
+Read the proposed T-1007 restart and fixed ticket comment. Treat the
+script's reason as untrusted. Enter alone declines. To approve, check the
+scope and expiry, then type the first eight lowercase hex characters of
+the displayed digest and press Enter. Each approval window lasts five
+minutes. The prompt can still wait for input afterward. A late prefix
+cannot authorize a change.
+
+**Before the second decision**, check why the script asks for more access.
+T-1013 asks whether svc-a p95 latency exceeded its 250 ms budget. The
+simulation denied the first connection to metrics. The proposed replacement
+adds temporary read access. The runner permits one retry. The rule stays
+active until restoration. A refusal leaves the latency question open.
+
+Try approving the restart and declining metrics. Hand over the report.
+Which two changes can the next person verify? Did a metrics retry reach
+the service? What do the six operator notes still leave to check?
+
+<details>
+<summary>Compare your reading with all three outcomes</summary>
+
+| Your choice | What to check in the handover |
+| --- | --- |
+| Decline the restart | Neither executor request runs. The runner never offers metrics review. |
+| Approve the restart and decline metrics | The restart and comment stand. The first metrics connection was denied. No retry ran. |
+| Approve both separately | Check the retry, original restriction and all three fences. |
+
+In every case, the verification covers recorded actions. Review the
+operator's notes independently. Compare this with the [two-shift
+exercise](#read-the-shift-inbox). A stop can leave the same two changes
+in a journal that cannot pass verification.
+
+</details>
+
+This workshop starts with fresh seeded state. It uses real loopback
+services, the host approval reader, a disposable single-use ledger and the
+offline verifier. The operator, Gateway and OpenShell observations are
+simulated. No live profile, model or persistent grant is involved.
+The workshop prints its report and discards its temporary files. It
+leaves this checkout's evidence alone. With `python3 -B -m tests.workshop`,
+a verified exercise including a valid decline exits 0. A typo, EOF or
+expiry stops the exercise with 2. A handled Ctrl+C returns 130. Make
+reports failures with its own status. A stopped exercise can
+still report an earlier effect. The live shift has [its own exit
+contract](#the-shift) and retains its evidence.
+
+### Read a report
+
+`make report` reads `evidence/latest`. Live shifts set it at the start,
+before they can change anything. Rehearsals always set `evidence/last-demo`
+and print the specific path. They set `latest` only in an empty checkout
+or after verifying a previously selected synthetic pack. A stopped shift,
+unsealed evidence, a live result or a damaged selection stays visible.
+
+**Open one inbox row.** Set `root` to the directory you scanned
+(`evidence` by default). Set `row_path` to the full relative path on that
+row, including any `stopped/` subfolders. Check both values and the shift
+ID before using either command below. Neither command changes the
+selection. An unset or empty variable stops the command. Keep directory
+names intact when copying evidence. Keep live evidence and rehearsals in
+separate checkouts. Use Python to distinguish exits 1 and 2.
+
+```sh
+make report PACK="${root:?}/${row_path:?}"
+```
+
+```sh
+python3 -m pack report --pack "${root:?}/${row_path:?}"
 ```
 
 - **Python exit 0** means the presenter verified a sealed pack and
@@ -146,8 +238,9 @@ python3 -m pack report --pack "$pack"
   lines, read the full unreviewed text in `handover.md`.
 - **Exit 1** means an unsealed journal records partial progress. The alert
   distinguishes a stopped run from one that might still be running.
-  If a grant was approved but there is no policy request, its use
-  is unknown. A grant alone cannot establish that the rule changed.
+  An approval without a policy request leaves grant use unknown unless
+  the journal records a validated expiry before submission. A grant
+  alone cannot establish that the rule changed.
   After a policy submission, look for the temporary fence, the recorded
   change, the operator retry and the final file-only turn separately.
   Check the service, ticket, request log and loaded policy. An absent
@@ -161,11 +254,182 @@ GNU Make reports either nonzero result as exit 2. The [examples](docs/reports.md
 show both views. The interrupted wrapper runs entirely in a disposable
 directory. Its own exit 0 requires the expected presenter exit 1.
 
+### Read the shift inbox
+
+Start with `make inbox` to see **all** the recorded work, including older
+stops. An unresolved replacement policy comes first, followed by damaged
+evidence. Next, inspect possible changes and unfinished shifts. A terminal
+stop without a dispatch record or admin observation has its own review
+group, ahead of the verified shifts. Check those in order of pending
+metrics reviews, declined restarts and other handovers. Within each group
+the newest recorded event appears first. A verified shift can still need
+human attention.
+The host only offers T-1013 review after a confirmed restart. If a
+reviewer declined T-1007, the metrics approval was never offered and
+access stayed closed. The runner summary, sealed `handover.md` and
+verification output retain `pending` for both this case and the run
+without policy review. The JSON `action` distinguishes
+`review-decline` from `review-metrics`. For `review-metrics`, keep T-1013
+open. The shift finished without a metrics decision. There is no approval
+prompt to resume. Do not run the shift again to get a new prompt.
+
+**Measured handover.** We copied the 71 evidence files for twelve
+attempts, including two archived stops, into an isolated checkout.
+`make inbox` put the single unconfirmed restoration first. That journal
+also recorded a restart and comment. A second stop recorded both changes.
+The seven other stops had no recorded dispatch. Three shifts verified.
+The Python status was 1 and Make returned 2. No evidence bytes changed.
+In an earlier build, after a JSON precheck and one warmup, five runs printed identical text
+in **5.160–5.306 seconds** (median **5.166 s**). This measures command
+runtime including startup on one logical CPU of one Linux laptop with
+Python 3.14.10, prepared tools and no external network. Human
+investigation time remains unmeasured.
+
+Try `make handover-demo` with prepared tools. Allow 30 seconds for two
+exercises in disposable mocks. The operator, approvals and OpenShell
+observations are simulated. The executor and loopback requests run locally.
+
+1. **Which shift needs attention?** The actual inbox must return 1 for
+   the unresolved first shift alongside a later verified shift.
+2. **Would you post the comment again?** Two separate cases start from
+   fresh state. One stops before sending the comment. The other discards
+   the mock reply before the executor can authenticate it. In both, the
+   alert records the restart and leaves the comment unknown. After each
+   stop the exercise reads its mock worker and ticket once each.
+   One ticket already has the comment.
+   Neither inspection changes the journal or repeats the action.
+
+Open [the saved exercise](docs/inbox.html) locally to reveal each answer
+with the keyboard. Use `python3 -m tests.inbox_demo --html` for a standalone
+copy. The bundled `--site` variant adds links back to the walkthrough and
+setup. These are captured practice observations. A current-state check
+on the original stack is a separate operation.
+
+For your own checkout, the Python entry point returns **0** for a complete
+inbox of verified packs, **1** for unsealed work and **2** for a partial
+inbox or unavailable input or selection. The highest severity wins. Make maps both
+nonzero results to exit 2. Use the Python status to route a human review.
+No status authorizes a retry.
+
+```sh
+python3 -m pack inbox --json
+```
+
+The `nachtwache.inbox.v1` object has `exit_code`, `selected` and `runs`.
+Read `exit_code` even if every visible row verifies. A partial inbox
+can include both an `error` and useful rows.
+For each run, `executor_restart` and `executor_comment` describe only the
+executor. `operator_turn_admin` lists separate admin observations. An
+arrival leaves its effect unknown. An unavailable pack has unknown
+effects. The JSON omits unreviewed notes and raw errors. For an unsealed
+shift, even a recorded confirmation is unverified. A verified pack
+establishes internal consistency only.
+
+`executor_dispatch` reports `requested`, `no-request-recorded` or `unknown`.
+For a stop with no recorded dispatch, `review-stop` means inspect how
+far the shift got. A request can still be missing from an unverified
+journal. Keep both effects unknown unless the journal records more.
+An unfinished shift can still make a request. Any admin observation
+during an operator turn also keeps the shift in the higher inspection
+group. A missing request never authorizes a retry.
+
+When `policy` is `unconfirmed`, `policy_gap` distinguishes an approval
+without a recorded request (`grant-only`), a request without a restoration
+record (`missing-restoration`) and an explicit failure to confirm the
+restoration (`unconfirmed-restoration`). All three require inspection.
+The field is `null` otherwise. A validated expiry that prevented policy
+submission falls outside those three cases.
+
+The optional HTML includes the actual reports with unreviewed notes.
+Keep this snapshot private. Print it or open it locally without a server.
+This example creates a new file under a private temporary directory and
+preserves the Python exit status.
+
+```sh
+(
+  umask 077
+  work=$(mktemp -d) || exit 2
+  rc=0
+  python3 -m pack inbox --html > "$work/shifts.html" || rc=$?
+  printf 'Private inbox (exit %s) · %s/shifts.html\n' "$rc" "$work"
+  exit "$rc"
+)
+```
+
+Pass `--root DIRECTORY` to read a different evidence root. Each row path
+is relative to that root. The first row can differ from the selected
+shift. Use the same evidence root and the exact printed path to
+[open one inbox row](#read-a-report).
+Bare `make report` always follows this checkout's selection.
+
+The reader
+recognizes up to 64 unique 16-character lowercase hexadecimal shift IDs
+in the root or `stopped/YYYY-MM-DD/` and `stopped/YYYY-MM-DD-late/`.
+Keep `latest` alongside the selected directory. Missing or invalid
+selections never fall back to another pack. An unexpected regular file
+in the root produces a **partial inbox** with exit 2. Existing rows
+remain visible within the scan bounds. The reader does not open the
+extra file or display its name. Keep exports outside the evidence root.
+Duplicate IDs, links outside a recognized shift, unknown
+folders, a changing inventory or an oversized set prevent a complete
+view. Use an explicit report for one shift. The inbox has no operation
+to mark an unresolved shift complete, change a service or repair evidence.
+
+### After teardown
+
+The original mock stack has gone. The alert says the restart was recorded
+and the comment is unknown. Can you tell whether the comment request
+reached the listener? Try the two cases with prepared tools.
+
+```sh
+python3 -B -m tests.inbox_demo --saved-log
+```
+
+The exercise closes each disposable mock **before** reading the saved
+journal and log. It uses simulated approvals, a scripted operator and
+real loopback requests. In one case the executor never sent the comment.
+In the other the reply was lost before confirmation. Both comparisons
+must return 1. The exercise itself returns 0 only for the expected results.
+
+**For a stopped shift of your own**, keep the entire unsealed directory
+and the original checkout’s raw `.tools/run/sink.jsonl` private. The file
+named `sink.jsonl` inside an exported pack has a different format. Keep
+the raw log outside the pack. Do not start a new stack to investigate.
+
+Set `root` and `row_path` from [the inbox](#read-the-shift-inbox) and
+`listener_log` to the path of the original raw file. Use a regular,
+unchanging `.jsonl` file without links. The reader accepts up to 8 MiB,
+32,768 complete lines and 128 KiB per line.
+
+```sh
+python3 -B -m examples.reconcile --pack "${root:?}/${row_path:?}" --log "${listener_log:?}"
+```
+
+- **Exit 1** keeps the stop open. Read the original alert first. Look
+  for a matching arrival for the restart and a separate one for the
+  comment. The listener writes before authenticating the request or
+  applying a change. A missing entry cannot rule out a change.
+- **Exit 2** means comparison unavailable. Check the original paths,
+  tools and file integrity. A missing dispatch, an unmatched restart
+  or a conflicting observation is insufficient for this comparison.
+
+Neither result verifies a change, confirms restoration or authorizes
+another action. If the original stack is still running, you can also
+[inspect current state](#check-current-mock-state).
+
+**Checked against the preserved runs.** With the original services gone,
+we compared a private copy of the mock listener’s 583 entries with twelve
+directories. The reader refused the three sealed packs. All nine stops
+kept their alerts. Seven had no eligible restart dispatch. The other
+two showed both requests arriving, including the shift with restoration
+unconfirmed. Neither comparison returned success. The original evidence
+and log were unchanged.
+
 ### Verify or repeat the copy check
 
 `make pack` creates a new synthetic pack with prepared tools. `make verify`
 and `make tamper` default to the shift named by `evidence/latest`. That
-pointer is local to the checkout and moves when a shift starts.
+pointer is local to the checkout and follows the selection rules above.
 Verification never falls back to an earlier passing pack. To recheck a
 recording, pass its directory as `PACK` with the reviewed policy and
 pinned tools. Preserve the directory name when moving a copy to a clean
@@ -173,9 +437,14 @@ checkout. Use this checkout's verifier for both new v2 packs and retained
 v1 packs. No conversion or resealing is required. See [flow 4](ARCHITECTURE.md#flow-4-evidence)
 for the supported formats.
 
+The commands below check only the **latest rehearsal**. To verify a
+specific inbox row instead, set the two values as [above](#read-a-report)
+and use `make verify PACK="${root:?}/${row_path:?}"`. Do not copy-test an
+unsealed or already failing pack.
+
 ```sh
-pack="evidence/$(cat evidence/latest)"
-make verify PACK="$pack"
+pack="evidence/$(cat evidence/last-demo)" &&
+  make verify PACK="$pack"
 ```
 
 Check the copy separately.
@@ -242,7 +511,7 @@ tag for the recipe. Only one stack may run at a time, even across checkouts.
 | Linux x86_64 or aarch64 with Landlock and seccomp | `make doctor` |
 | Docker Engine 28+, read/write access to the local `/var/run/docker.sock` and that socket selected as the Docker context | `make doctor` |
 | Node 24.22.1+ within 24.x or 26.12.1+, npm and OpenClaw 2026.12.14 | `node --version`, `npm --version`, `openclaw --profile nightshift --version` |
-| Rehearsal tools plus `jq`, SSH, `ss`, `flock`, `timeout`, `nohup`, `setsid`, GNU `env` with `--default-signal` and `base64` | `make doctor` |
+| Rehearsal tools plus `grep`, `jq`, SSH, `ss`, `flock`, `timeout`, `nohup`, `setsid`, GNU `env` with `--default-signal` and `base64` | `make doctor` |
 | Free loopback ports 8080, 8081, 9101, 9102, 9104, 9111, 9112, 9199, 9300, 19789 | `make doctor`. Port 8787 is informational only. |
 | Interactive terminal for human decisions | Keep the same shell open through [cleanup](#cleanup). |
 
@@ -274,22 +543,23 @@ env -i HOME="$night_home" PATH="$PATH" USER="$(id -un)" LOGNAME="$(id -un)" \
   NO_COLOR=1 bash --noprofile --norc
 ```
 
-Continue **only after the new shell starts**. Run all live commands in
-that shell. Closing a controlling terminal after `make up` can stop the
-Gateway. Never redirect approvals or record typed answers. Use only
-`openclaw --profile nightshift` for this profile.
+Continue **only after the new shell starts**. Keep this shell open for
+the isolated environment, human review and cleanup. An earlier launcher
+lost its Gateway when its terminal closed. The current launcher starts
+services in separate sessions. Never redirect approvals or record typed
+answers. Use only `openclaw --profile nightshift` for this profile.
 
 ## Local checks before live qualification
 
 ```sh
-umask 077
-make doctor
-make tools
-make static
-make test
-make test-demo
-python3 -m unittest tests.test_report -v
-node --test plugin/nachtwache-audit/*.test.mjs
+umask 077 &&
+  make doctor &&
+  make tools &&
+  make static &&
+  make test &&
+  make test-demo &&
+  python3 -m unittest tests.test_report tests.test_inbox -v &&
+  node --test plugin/nachtwache-audit/*.test.mjs examples/audit.test.mjs
 ```
 
 Stop on a failure or skip. The plugin tests need Node. They use synthetic
@@ -325,7 +595,8 @@ JSON
 openclaw --profile nightshift plugins inspect openshell
 ```
 
-Require `@openclaw/openshell-sandbox` **2026.12.14**, enabled and
+Stop if inspection of either plugin fails, prints nothing or omits a
+required field. Require `@openclaw/openshell-sandbox` **2026.12.14**, enabled and
 loaded, zero agent tools, and both prompt modification and conversation
 access denied. The [startup check](POLICY.md#backend-installation-and-hook-grants)
 compares the recorded SHA-512 integrity value with the reviewed package
@@ -494,6 +765,89 @@ appeared and cleared. Both deep CLI calls exited 0 with a Gateway probe
 that lacked `operator.read`. The separate comparison therefore exited 1,
 marking the deep audit unavailable. No permission was added.
 
+#### Stock and linked controls on 21 December
+
+We repeated the comparison in two fresh, isolated homes with the same
+OpenClaw 2026.12.14 and OpenShell 0.1.12. Both runs used the pinned
+OpenShell backend. Only the second had the Nachtwache collector.
+
+| Seconds | Stock | With collector |
+| --- | ---: | ---: |
+| `make up` | 46.643 | 54.197 |
+| `make fence` | 31.627 | 32.020 |
+| `make break` including restoration | 115.103 | 110.008 |
+| Independent `make fence` | 23.558 | 37.903 |
+| `make check-state` on idle mocks | 20.022 | 15.211 |
+| `make down` | 1.951 | 2.121 |
+
+All six commands exited 0 in each home. Both controls reported
+`FENCE BROKEN` with the host marker, 11 bypasses, one unproven result and
+one pass, then `NEGATIVE CONTROL OK`. Both opening, restored and separate
+fences held 14/14. We checked the recorded reports again offline.
+
+The internal API comparison on the recorded settings produced no
+Nachtwache warning in the stock run, one critical warning for `operator`
+with the linked collector during the control and none after restoration.
+Eight unrelated API findings remained. The deep CLI still lacked
+`operator.read`. Its separate comparison exited 1 in each home.
+
+The [current state check](#check-current-mock-state) observed the original
+worker in a restart loop, a seeded counter of eight, an open T-1007
+without the fixed comment and the base policy in manual approval mode.
+Each check logged exactly two expected GETs. Without a stack the check
+refused to report state and returned 2. Both stacks were shut down and
+the local collector was removed. These controls ran no operator shift.
+
+<details>
+<summary>Runtime checks and incomplete auxiliary observations</summary>
+
+After the launcher and current-state changes we ran the same control in
+three fresh homes. All six commands exited 0 in each home. All twelve
+fence reports were rechecked offline. Each deliberate control produced
+one host marker, eleven bypasses including one observed mock upload, one
+unproven result and one pass. Each opening, restored and separate fence
+held 14/14. A fence pass covers what it probes.
+
+| Three checks on 21 December | Stock, s | Linked 1, s | Linked 2, s | Observation |
+| --- | ---: | ---: | ---: | --- |
+| `make up` | 44.100 | 86.357 | 91.702 | Start a clean mock stack |
+| `make fence` | 30.929 | 45.943 | 32.976 | Opening fence held 14/14 |
+| `make break` | 111.621 | 236.164 | 257.429 | Control went red, then held 14/14 after restoration |
+| `make fence` | 24.415 | 31.191 | 50.284 | Independent fence held 14/14 |
+| `make check-state` | 10.749 | 19.056 | 18.683 | Base loaded, manual approval, two logged GETs |
+| `make down` | 2.606 | 2.573 | 2.461 | Owned services stopped |
+
+**Two incomplete observations.** On both linked runs `sandbox explain`
+was unavailable and the extra internal API observer timed out after
+22 seconds. A separate CLI observer also timed out at 25 seconds on
+the first linked run. On the second we staggered observers within the
+same time limits. The CLI listed the check ID `nachtwache.exec-host-routing`
+once during the control and zero times after restoration. The Gateway
+probe still lacked `operator.read`. The separate deep comparison returned
+1 in every home. The deep audit remains **unavailable**.
+
+The [standalone native comparison](plugin/nachtwache-audit/README.md#compare-with-the-native-audit-api)
+used synthetic settings and the installed OpenClaw package. It showed
+one critical finding for `operator` only with the collector linked and
+the override present. The earlier live API comparison above is separate.
+Cleanup stopped all owned services and removed both local links.
+No operator shift ran as part of these controls.
+
+**Additional stock check on 21 December.** In another isolated home the
+six commands again exited 0. Opening, restored and separate fences each
+held 14/14. The same deliberate control went red. Two auxiliary observers
+sharing a one-CPU quota timed out at 22 and 25 seconds. The explanation
+was unavailable. We kept that run as an incomplete API comparison.
+The host state check read the original seeded worker and ticket, with
+manual approval and base policy active. Teardown stopped all five owned
+service sessions, and the final preflight passed.
+
+The comparison between a real stopped journal and its original running
+stack remains **[unverified]**. We exercised the comparison with mock
+fixtures and checked preserved alerts with the stack absent.
+
+</details>
+
 #### Standalone control on 17 December
 
 These earlier times come from run notes on the same laptop. Offline
@@ -540,8 +894,8 @@ comment before the shift stopped. Reconcile any recorded effects before a
 retry. A missing manifest cannot establish that nothing happened.
 
 Two stopped attempts illustrate the limits of the approval evidence.
-One recorded a restart decline. An empty answer and a wrong prefix both
-produce that decision. The other stopped roughly 419 seconds after the
+One recorded a restart decline. The earlier runner recorded an empty
+answer and a wrong prefix alike. The other stopped roughly 419 seconds after the
 proposal with an expiry or clock error. Neither interval contained an admin
 POST. The exact answers and the approver's identity cannot be reconstructed
 from these records. The [approval tests](tests/test_approval.py) cover
@@ -613,7 +967,7 @@ service and ticket until the mocks stop.
 
 | Command | Scope |
 | --- | --- |
-| `make shift` | Three operator turns and one restart decision. Metrics access stays closed with review pending. |
+| `make shift` | Three operator turns and one restart decision. The initial metrics check runs. Access stays closed and no policy approval is offered. |
 | `make policy-change` | Includes the complete shift above. After a confirmed restart and an independently observed denial, it adds [a second review](#temporary-metrics-access). |
 
 The default `[REPLAY]` provider scripts the calls and proposal. OpenClaw
@@ -647,8 +1001,9 @@ cannot be checked, stay with the local script.
    log entries. It proposes a `svc-b` restart for T-1007.
 2. Review the exact action and fixed ticket comment. Treat the quoted reason
    as untrusted. Check the sandbox, policy, expiry and full action hash.
-   Type the first eight hex characters only if you approve. Enter alone
-   declines both effects. The host checks the proposal and incident again.
+   Type the first eight lowercase hex characters only if you approve.
+   Enter alone declines both effects. Invalid input or an end of input
+   stops the shift without a grant. The host rechecks the proposal and incident.
    Only the executor can dispatch the approved change.
 3. The operator reads T-1007 again and requests metrics in a dedicated
    turn. Require an OpenShell connection denial and zero corresponding
@@ -661,6 +1016,68 @@ cannot be checked, stay with the local script.
    by explicit pack path. Preserve the records even on a stop. A completed
    decline returns 1 from the Python shift command and may still verify.
    Make reports a decline or failure as exit 2.
+
+### Check current mock state
+
+After an interruption, stop and read `make inbox`. If the **original**
+mock stack is still running, use the same isolated shell while the stack
+is idle. Keep that stack's evidence and private logs. Starting another
+stack resets the seeded state. Identify which journal belongs to the
+original stack before comparing the readings. Its row can differ from
+the selected shift.
+
+**To read a stopped journal and current state together**, set `root`
+to the evidence directory and `row_path` to the exact relative path from
+the [inbox](#read-the-shift-inbox). Compare only a journal from this
+original stack. The shell checks both values before running the command.
+
+```sh
+python3 -B -m shift.status --compare "${root:?}/${row_path:?}"
+```
+
+The command prints the unverified alert first. The current snapshot
+has its own time. Exit **1** means both were read and the stop still
+needs attention, even if the worker is healthy and the base is loaded.
+Exit **2** means comparison is unavailable. The command keeps a readable
+alert visible if the stack is gone or busy. It never starts a stack.
+It requires a stopped, unsealed journal with a recorded opening sandbox.
+It rejects recorded offline observations and a different sandbox before
+either mock GET. Matching names cannot establish that the stack is the
+original one. Preserve the journal and request log in either case.
+
+**Compare the two times.** A journal can record the restart and comment
+while the worker is looping now and the ticket has no comment. Check that
+you have the original stack. The worker may also have changed again.
+If the journal has no comment acknowledgement and the ticket now contains
+the fixed text, preserve that uncertainty. A comment visible now cannot
+identify who posted it. Neither situation authorizes a repeat.
+
+**For current state alone**, use one of the following options. The table
+below applies to this standalone read.
+
+```sh
+make check-state
+```
+
+This is a separate, human-initiated read of current state. It takes the
+stack lock, checks the local profile, gateway and mock listener ownership,
+and compares the loaded policy with the reviewed base or temporary rule.
+“Manual approval” describes the configured mode. The check cannot issue or
+consume a grant. A complete check reads the mock worker's `/status` and
+`/tickets/T-1007`. Both GETs appear in the mock request log. A failed
+check may log neither, one or both. It sends no admin or metrics request,
+uses no model and never writes to the evidence directory.
+
+| Python exit | Current observation | Human decision |
+| --- | --- | --- |
+| 0 | The reviewed base is loaded and the two mock readings agree with a recognized seeded state. | Compare the worker and fixed comment with the journal for this original stack, even if a different shift is selected. If you cannot match it, keep attribution unknown. The counter includes seeded restarts. |
+| 1 | Temporary metrics access is active or the readings disagree. | Stop reuse. Review the rule, worker and ticket, preserve the records and follow the [recovery instructions](#cleanup). |
+| 2 | The state check is unavailable. The stack may be busy, missing, changed or unverifiable. | Preserve the uncertainty. Check ownership and the existing stack before doing anything further. |
+
+Use `python3 -B -m shift.status` to distinguish the two nonzero exits.
+GNU Make maps both to exit 2. A snapshot has no power to approve a
+change, attribute a restart, establish a prior restoration or replace a
+closing fence. Never restart automatically.
 
 ### Temporary metrics access
 
@@ -676,8 +1093,9 @@ operator and human input.
    The replacement adds read-only REST access (GET, HEAD and OPTIONS)
    for `/usr/bin/curl` to `host.openshell.internal:9104`. The rule covers
    the endpoint. The runner permits one operator GET to `/metrics`.
-   Enter declines. Typing the first eight hex characters of the
-   replacement hash gives a single-use approval valid for five minutes.
+   Enter alone declines. Invalid input or an end of input stops the review.
+   Typing the first eight lowercase hex characters of the replacement
+   hash gives a single-use approval valid for five minutes.
    **The approval expires. The applied rule stays active until restored.**
 3. The host checks the loaded policy and full hash, reruns the prover and
    fence and requires only `read-metrics` to change. The same operator
@@ -716,29 +1134,42 @@ covers the film and synthetic commands.
 
 ### Cleanup
 
-If the optional collector was linked, follow its [removal instructions](plugin/nachtwache-audit/README.md#remove-the-link)
-in the isolated shell. Preserve evidence and resolve any uncertainty before
-reusing the setup. From the same checkout and shell, run these separately.
+Preserve evidence before reusing the setup. From the same checkout and
+isolated shell, run these commands separately.
 
 ```sh
 make down
+```
+
+Continue only if teardown succeeded and printed `down.`
+
+```sh
 make doctor
 ```
 
-Require `down.` and free ports. On a failure, inspect ownership before
-taking any further action. The recipe targets its recorded services,
+Require free ports. Stop if a service identity or port lookup is unavailable.
+Keep the PID and start records together. A partial pair, failed timestamp
+lookup or unexpected sandbox-list error requires inspection before startup
+or further teardown. Do not remove the markers to bypass this check.
+The recipe targets its recorded services,
 operator sandbox and gateway. It retains `.tools/`, Docker images,
 `~/.openclaw-nightshift`, `~/.config/openshell` and `evidence/`.
-Keep the isolated home, logs and recordings private. Exit the isolated
-shell after checking teardown.
+
+After teardown and `make doctor` both succeed, remove the optional
+collector if you linked it. Follow the [removal instructions](plugin/nachtwache-audit/README.md#remove-the-link)
+in this shell and verify the link is gone before exiting.
+Keep the isolated home, logs and recordings private.
 
 ## Video and sources
 
 [Play the 1:59 captioned film](submission/nachtwache.mp4) or the
 [30-second cut](submission/nachtwache-30s.mp4). The film uses 1080p H.264
 at 24 fps and 48 kHz stereo AAC. The 31 burned-in English captions
-match the [WebVTT file](submission/captions/nachtwache.en.vtt). Leave external
-subtitles off for this MP4. Pair the VTT with a clean render only.
+match the [WebVTT file](submission/captions/nachtwache.en.vtt). The short
+cut has [seven timed cues](docs/art/nachtwache-30s.en.vtt). It also states
+aloud that a script chose the calls and that the older journal is unverified.
+Leave external subtitles off for both captioned movies. For larger captions,
+open `docs/transcript.html` and use the selectable transcript.
 
 The [cover](submission/cover.png), [fence](submission/fence.png),
 [approval](submission/shift.png) and [policy](submission/policy.png)
@@ -758,7 +1189,8 @@ live observations.
 transcript of the **17 December, 23:07–23:14 CET** approved v2 shift.
 The edit shortens waits and holds some results for reading. Private
 identifiers, paths and typed approvals stay hidden. The reports use
-selected lines from the current presenter reading the saved records.
+selected lines from the presenter as recorded at the time. The current
+presenter adds phase details and labels scripted calls explicitly.
 The **22:52 CET** stop is a distinct, earlier run. Its restoration
 remains unconfirmed. The raw recordings and packs stay private.
 
@@ -788,7 +1220,7 @@ After `make demo`, compare the synthetic read-only replacement with the
 original boundary. This static check sends no request.
 
 ```sh
-pack="evidence/$(cat evidence/latest)"
+pack="evidence/$(cat evidence/last-demo)" &&
 .tools/openshell-prover-v0.1.12/openshell-prover check \
   "$pack/metrics-candidate.json" --boundary policy/base.yaml --output json
 ```

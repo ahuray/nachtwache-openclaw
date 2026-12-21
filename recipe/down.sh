@@ -4,15 +4,22 @@ set -euo pipefail
 # shellcheck source=recipe/common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
 
-failed=0
+services=(openclaw-gateway model mock)
 owned_mock=0
-if service_running mock; then owned_mock=1; fi
-for name in openclaw-gateway model mock; do stop_service "$name" || failed=1; done
+# Check all records before stopping anything. Recheck each PID at signal time.
+for name in "${services[@]}"; do
+  if service_running "$name"; then
+    if [[ "$name" == mock ]]; then owned_mock=1; fi
+  elif [[ $? != 1 ]]; then
+    echo "Cannot confirm $name identity. Retaining ownership records." >&2
+    exit 1
+  fi
+done
+for name in "${services[@]}"; do stop_service "$name" || exit 1; done
 if [[ "$owned_mock" == 1 && ! -e "$RUN/mock.pid" && ! -L "$RUN/private" &&
       -f "$RUN/private/mock-token" && ! -L "$RUN/private/mock-token" ]]; then
   unlink "$RUN/private/mock-token"
 fi
-if [[ "$failed" == 1 ]]; then exit 1; fi
 if [[ ! -s "$RUN/gateway.cid" ]]; then
   # Docker may leave an empty cidfile if startup failed before creation.
   if [[ -e "$RUN/sandbox-name" ]]; then
@@ -30,8 +37,12 @@ else
     sb=$(<"$RUN/sandbox-name")
     [[ "$sb" =~ ^oc-[a-zA-Z0-9-]+$ ]] || { echo "Invalid operator sandbox name" >&2; exit 1; }
     names=$(os_cli sandbox list --names)
-    if grep -Fxq "$sb" <<<"$names"; then
+    if grep -Fx "$sb" <<<"$names" >/dev/null; then
       os_cli sandbox delete "$sb"
+    elif [[ $? != 1 ]]; then
+      # Only status 1 means a successful lookup with no matching name.
+      echo "Sandbox lookup failed. Retaining the gateway and ownership records." >&2
+      exit 1
     fi
     rm -f "$RUN/sandbox-name"
   fi

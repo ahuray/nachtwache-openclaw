@@ -23,6 +23,20 @@ class Declined(FenceError):
     """The operator did not confirm the requested change."""
 
 
+class InvalidConfirmation(Declined):
+    """Stop review without recording an intentional decline or any input."""
+
+    def __init__(self, *, eof=False):
+        self.reason = "end_of_input" if eof else "invalid_input"
+        super().__init__("approval input ended" if eof else "invalid confirmation")
+
+
+class Expired(FenceError):
+    """A grant missed its deadline before issue or consumption."""
+
+    reason = "expired"
+
+
 @contextmanager
 def _parent(workspace, relative):
     # Walk from the trusted workspace root by directory descriptor. A mirror
@@ -203,8 +217,7 @@ def prompt(record, action, mode):
              "Declining skips both the restart and the comment.",
              f"Policy  {record['policy_version']}",
              f"Approval expires  {record['expires_at']}  ·  single use",
-             f"Action SHA-256  {record['subject']}",
-             "Type the first eight hex characters to approve, or press Enter to decline. ")
+             f"Action SHA-256  {record['subject']}")
     return _read_prefix(lines, mode)
 
 
@@ -217,14 +230,24 @@ def policy_prompt(record, mode):
              f"Sandbox  {record['sandbox']}", f"Chunk  {record['chunk_id']}",
              f"Policy version  {record['policy_version']}", f"Base hash  {record['base_hash']}",
              f"Approval expires  {record['expires_at']}  ·  single use",
-             f"Narrow candidate SHA-256  {record['subject']}",
-             "Type the first eight hex characters of the narrow candidate to approve, or press Enter to decline. ")
+             f"Narrow candidate SHA-256  {record['subject']}")
     return _read_prefix(lines, mode)
 
 
 def _read_prefix(lines, mode):
+    lines += ("Enter alone declines. Invalid input or EOF stops the shift.",
+              "To approve, type the first eight lowercase hex characters, then press Enter. ")
     print("\n".join(f"[{mode}] {line}" for line in lines), end="", file=sys.stderr, flush=True)
-    return sys.stdin.readline(10).removesuffix("\n")
+    # A prefix without Enter (including EOF after eight characters) is not
+    # confirmation. Drain oversized lines in bounded chunks before stopping.
+    answer = sys.stdin.readline(128)
+    if answer.endswith("\n"):
+        return answer[:-1]
+    if len(answer) < 128:
+        raise InvalidConfirmation(eof=True)
+    while answer and not answer.endswith("\n"):
+        answer = sys.stdin.readline(128)
+    raise InvalidConfirmation()
 
 
 @contextmanager
@@ -249,16 +272,30 @@ def _check(record, build, nonce, issued):
     if record != build(nonce, issued):
         raise FenceError("approval does not match the change, sandbox or current policy")
     now = int(time.time())
-    if not issued <= now < issued + 300:
-        raise FenceError("approval expired or clock moved backwards")
+    if now < issued:
+        raise FenceError("approval clock moved backwards")
+    if now >= issued + 300:
+        raise Expired("approval expired")
     return now
+
+
+def check_deadline(grant, at):
+    """Keep the live decision and dispatch journal inside the grant window."""
+    expires = datetime.fromisoformat(grant["expires_at"].replace("Z", "+00:00")).timestamp()
+    if at >= expires:
+        raise Expired("approval expired")
+    if at < expires - 300:
+        raise FenceError("approval clock moved backwards")
 
 
 def _issue(ledger, build, confirm, declined):
     nonce, issued = secrets.token_urlsafe(16), int(time.time())
     record = build(nonce, issued)
-    if confirm(record) != record["subject"][:8]:
+    typed = confirm(record)
+    if typed == "":
         raise Declined(declined)
+    if typed != record["subject"][:8]:
+        raise InvalidConfirmation()
     with _ledger(ledger) as db:
         _check(record, build, nonce, issued)
         db.execute("INSERT INTO approvals(nonce, record, issued) VALUES (?, ?, ?)",

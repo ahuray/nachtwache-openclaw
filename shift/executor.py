@@ -8,6 +8,7 @@ from fence.policy import strict_json
 from mock.admin import read_token, tag
 
 from .approval import consume, validate_action
+from .interrupts import defer_interrupts
 
 
 class ExecutionError(ValueError):
@@ -43,16 +44,21 @@ def _post(port, path, request, token, *, record_canary):
             raw = response.read(1025)
             if len(raw) > 1024 or response.getheader("Content-Length") != str(len(raw)):
                 raise ValueError("invalid admin response length")
-        result = strict_json(raw)
-        ack = result.pop("ack", None) if isinstance(result, dict) else None
-        if (result != {**request, "state": "healthy"} or not isinstance(ack, str)
-                or not ack.isascii() or not hmac.compare_digest(ack, tag(token, "ack", path, body))):
-            raise ValueError("invalid admin acknowledgement")
+        return raw, body
     finally:
         client.close()
 
 
-def execute(approval, action, sandbox, ledger, token_file, *, with_consumption=False):
+def _authenticate(raw, request, token, path, body):
+    result = strict_json(raw)
+    ack = result.pop("ack", None) if isinstance(result, dict) else None
+    if (result != {**request, "state": "healthy"} or not isinstance(ack, str)
+            or not ack.isascii() or not hmac.compare_digest(ack, tag(token, "ack", path, body))):
+        raise ValueError("invalid admin acknowledgement")
+
+
+def execute(approval, action, sandbox, ledger, token_file, *, with_consumption=False,
+            on_restart=None, on_complete=None):
     action = validate_action(action).copy()
     approval = approval.copy() if type(approval) is dict else approval
     target, ticket = action["target"], action["ticket"]
@@ -67,12 +73,27 @@ def execute(approval, action, sandbox, ledger, token_file, *, with_consumption=F
     port = {"svc-a": 9111, "svc-b": 9112}[target]
     for operation, destination in (("restart", port), ("comment", 9101)):
         effects[operation] = "unknown"
+        path = "/admin/" + operation
+        failure = f"mock {operation} outcome unknown, do not retry"
         try:
-            _post(destination, "/admin/" + operation, request, token, record_canary=with_consumption)
+            raw, body = _post(destination, path, request, token, record_canary=with_consumption)
         except (OSError, HTTPException, ValueError):
-            raise ExecutionError(f"mock {operation} outcome unknown, do not retry", effects) from None
-        effects[operation] = "confirmed"
-        effects["state"] = "healthy"
-    if with_consumption:
-        effects["consumed_at"] = consumed_at
+            raise ExecutionError(failure, effects) from None
+        # Leave HTTP interruptible. Once a reply authenticates, its record
+        # must survive the pending signal, before any further dispatch.
+        with defer_interrupts():
+            try:
+                _authenticate(raw, request, token, path, body)
+            except ValueError:
+                raise ExecutionError(failure, effects) from None
+            effects[operation] = "confirmed"
+            effects["state"] = "healthy"
+            if operation == "restart":
+                if on_restart is not None:
+                    on_restart(consumed_at)
+            else:
+                if with_consumption:
+                    effects["consumed_at"] = consumed_at
+                if on_complete is not None:
+                    on_complete(effects.copy())
     return effects

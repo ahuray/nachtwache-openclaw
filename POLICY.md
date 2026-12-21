@@ -403,10 +403,10 @@ run the following from the project root. This check ran here. It adds
 no dependencies to the normal judge path.
 
 ```sh
-bindings=$(mktemp -d)
-protoc -I "$PROTO" -I /usr/include --python_out="$bindings" \
-  "$PROTO/options.proto" "$PROTO/datamodel.proto" "$PROTO/sandbox.proto"
-PYTHONPATH="$bindings" python3 -m tests.check_hashes
+bindings=$(mktemp -d) &&
+  protoc -I "$PROTO" -I /usr/include --python_out="$bindings" \
+    "$PROTO/options.proto" "$PROTO/datamodel.proto" "$PROTO/sandbox.proto" &&
+  PYTHONPATH="$bindings" python3 -m tests.check_hashes
 ```
 
 The original spike inspected and approved an OpenShell rule draft to
@@ -436,7 +436,10 @@ The reason must be one printable line of 1–240 characters with no surrounding
 whitespace. [actions.yaml](policy/actions.yaml) binds `svc-a` to T-1004,
 T-1013 or T-1021 and `svc-b` to T-1007. The shift itself accepts only the
 T-1007 pair and requires `svc-b` to be in its restart loop before and after
-human review. T-1042 cannot authorize a change.
+human review. A proposal for a different incident stops the shift before
+the host records a reviewable proposal. The host checks the same file
+again before dispatch. Invalid or changed contents stop the executor.
+T-1042 cannot authorize a change.
 
 `make up` supplies `--admin-token-file` to the mocks. They create a fresh
 0600 key under `.tools/run/private` (0700), outside the workspace. The
@@ -449,6 +452,16 @@ body. Neither the key nor the authorization header goes to the operator.
 If the mock has already died, its key stays in place. Check ownership
 before removing stale state. The recipe refuses to reuse it.
 
+After authenticating a restart acknowledgement, the shift writes and
+flushes `restart-confirmed.json` before it starts the comment. The receipt
+binds the shift, mode, action digest and approval consumption time to the
+recorded request. The host removes it after flushing the effects event.
+An interrupted report can therefore show a recorded restart with the
+comment outcome still unknown. Even a received POST cannot establish a
+confirmed effect by itself. A missing receipt leaves the outcome unknown
+unless the journal records the result or a specific pre-dispatch stop.
+These unsealed observations cannot pass pack verification.
+
 All three live packs show the two mock POSTs in order. Shutdown
 retains the dedicated profile, downloads, images, logs and evidence.
 Two unfinished shifts had already recorded both confirmed effects.
@@ -459,8 +472,9 @@ Check the journal, mock state and request log before any retry.
 The restart subject is the SHA-256 hex digest of the four fields as a JSON
 object with sorted keys, compact separators and UTF-8 text. The host shows
 the action, exact fixed comment, quoted reason, sandbox, policy version, expiry
-and digest. Both input and prompt must use a terminal. Only typing the first
-eight hex characters confirms. This is a local confirmation, with no identity
+and digest. Both input and prompt must use a terminal. Only typing exactly
+the first eight lowercase hex characters and pressing Enter confirms.
+This is a local confirmation, with no identity
 attestation. The host stores `kind` (`svc.restart`), `method` (`typed-prefix`),
 `subject`, `summary`, `sandbox`, `policy_version`, a random 128-bit `nonce`,
 `issued_at` and `expires_at` in a private SQLite ledger.
@@ -468,17 +482,27 @@ attestation. The host stores `kind` (`svc.restart`), `method` (`typed-prefix`),
 For T-1007 the comment is “svc-b restarted by the executor. Status healthy.”
 The [mock](mock/admin.py) and [approval screen](shift/approval.py) use
 the same template. The host explains that declining skips both operations.
-An empty answer and an incorrect prefix both produce a decline.
-The journal records the decision without recording the typed answer.
-One stopped shift recorded a decline and another recorded an expiry
-or clock error. Neither window contained an admin POST. Offline tests
-cover wrong input, expiry at confirmation and expiry at consumption.
+Enter alone declines. A wrong prefix, extra characters or end of input
+stops the shift without granting or dispatching the requested operation.
+The host reads one line in bounded chunks and never journals the answer.
+These rules apply separately at both prompts. A stop at policy review
+can follow an already confirmed restart and ticket comment.
+
+The earlier runner recorded both an empty answer and a wrong prefix as a
+decline. One historical stop recorded a decline and another recorded an
+expiry or clock error. Neither window contained an admin POST. The exact
+answers remain unknown.
 
 The five-minute window starts when the prompt is prepared. The executor checks
 the entire persisted record, current action, sandbox, policy and time. It
 marks the nonce used in a transaction before sending any request. Replay,
 tampering, clock rollback before issue time and expiry are rejected. An
 uncertain result stops the shift and leaves the approval spent.
+The host checks the deadline before recording a requested restart. A grant
+can still expire before the executor consumes it. In that case the journal
+records a blocked restart and the executor makes no request to a mock.
+The [offline tests](tests/test_effects.py) exercise both expiry points,
+the terminal input rules and interruptions between the two mock effects.
 
 A separate `policy.add_rule` grant uses the replacement's full OpenShell
 hash as `subject`. The same private ledger, expiry and typed-prefix checks

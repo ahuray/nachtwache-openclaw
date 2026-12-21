@@ -8,6 +8,9 @@ for service in openclaw-gateway mock model; do
   if service_running "$service"; then
     echo "$service already running. Run make down first." >&2
     exit 1
+  elif [[ $? != 1 ]]; then
+    echo "Cannot confirm $service ownership. Inspect the existing run before starting." >&2
+    exit 1
   fi
 done
 if [[ -e "$RUN/gateway.cid" || -e "$RUN/sandbox-name" ]]; then

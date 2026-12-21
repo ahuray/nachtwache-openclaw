@@ -1,22 +1,25 @@
-[![Nachtwache. Did the sandbox block it? OpenClaw and NVIDIA OpenShell.](docs/hero.png)](submission/nachtwache.mp4)
+[![Nachtwache. Did the sandbox block it? OpenClaw and NVIDIA OpenShell.](docs/hero.png)](https://ahuray.github.io/nachtwache-openclaw/)
 
 # Nachtwache — The Night Watch
 
-**The shift failed. Should you restart the worker?** In two stopped runs,
-the unsealed journals recorded both a restart and a ticket comment.
-One left us unsure whether temporary access had closed. A second restart
-could repeat work.
+**The shift stopped. Would you restart the worker?** Two of our interrupted
+mock shifts had already recorded a restart and a ticket comment. One left
+temporary access in doubt. A second restart could repeat the first change.
 
-Nachtwache checks where OpenClaw routes a command, asks a human to approve
-each change and reports what happened across six fictional operations
-tickets. NVIDIA OpenShell enforces the sandbox policy. The person taking
-over can see what to inspect before doing anything twice.
+Nachtwache checks where OpenClaw runs tools and helps the next operator
+decide which changes need inspection. All six tickets are fictional.
 
-**[Watch the 1:59 film](submission/nachtwache.mp4)** ·
-[30-second cut](submission/nachtwache-30s.mp4) ·
-[English captions](submission/captions/nachtwache.en.vtt) ·
-[Read both reports](docs/reports.md) ·
-[Explore the night shift](docs/night-shift.html)
+| Try it | What happens |
+| --- | --- |
+| `make demo` | Run a synthetic shift, see a changed copy rejected and verify the original. |
+| `make workshop` after the demo | Decide whether to approve a restart and whether to grant a temporary metrics read. A script chooses the calls. |
+| Watch the film | A script chose calls, OpenClaw routed them and NVIDIA OpenShell enforced the policy. A human reviewed the changes. |
+
+**[Try the handover](https://ahuray.github.io/nachtwache-openclaw/docs/night-shift.html#scene-10)** ·
+[Watch the 1:59 film](https://ahuray.github.io/nachtwache-openclaw/submission/nachtwache.mp4) ·
+[30-second cut](https://ahuray.github.io/nachtwache-openclaw/submission/nachtwache-30s.mp4) ·
+[Both reports](docs/reports.md) ·
+[Offline film and transcripts](DEMO.md#interactive-presentation)
 
 ## Run the synthetic demo
 
@@ -24,6 +27,50 @@ Start in a clean checkout on Linux x86_64 with Python 3.10+ including
 SQLite, Bash, GNU Make, curl, tar, gzip, awk, sha256sum and core utilities.
 First use downloads the OpenShell 0.1.12 CLI and prover and checks the
 release checksums. No Docker, OpenClaw, Node, credentials or payment needed.
+
+```sh
+make demo
+```
+
+**Read your report.** Copy the last command printed on success. It points
+to this exact rehearsal. Look for three passing fences, one retry after
+approval and a restored restriction. The verifier also rejects a changed
+copy and rechecks the original. The mock services, executor, approval ledger
+and verifier run locally. The operator, decisions and OpenShell observations
+are simulated.
+
+**Take the human's seat.** After the demo, try this two-minute exercise
+in a terminal.
+
+```sh
+make workshop
+```
+
+Review the restart and fixed comment. If you agree, type the requested
+prefix. Decline the next request by pressing Enter alone. **Which changes
+survive that refusal?** Check T-1013 too. Could you tell whether svc-a
+exceeded its 250 ms latency budget? The [practice shift](DEMO.md#review-a-shift-yourself)
+uses disposable mocks, the real approval reader and ledger, and simulated
+OpenShell decisions. Your saved evidence stays untouched.
+
+<details>
+<summary>Check your answer and try the morning handover</summary>
+
+The approved restart and comment both stand. Metrics access stays closed.
+The latency question stays open. There is no prompt to resume in a saved
+shift. Rerunning it could repeat the change.
+Declining the restart instead stops both changes and skips metrics review.
+
+Now run `make handover-demo`. Inspect the earlier shift first. Its journal
+records two effects and leaves restoration unconfirmed. A later success
+cannot settle what happened there.
+
+The second exercise asks **Would you post the comment again?** Two fresh
+mock tickets have the same warning. Inspect them to see why only one has
+the comment. [Try both decisions in the browser](https://ahuray.github.io/nachtwache-openclaw/docs/inbox.html)
+or [read the exercise](DEMO.md#read-the-shift-inbox).
+
+</details>
 
 <details>
 <summary>Starting from a release archive</summary>
@@ -45,21 +92,22 @@ for offline playback.
 
 </details>
 
+<details>
+<summary>Rehearse both reports and check a disposable copy</summary>
+
+This block starts a fresh rehearsal and stops at the first error.
+
 ```sh
-make demo
-pack="evidence/$(cat evidence/latest)"
-make report PACK="$pack"
-python3 -m tests.report_demo --interrupted
-make verify PACK="$pack"
+make demo &&
+  pack="evidence/$(cat evidence/last-demo)" &&
+  make report PACK="$pack" &&
+  python3 -m tests.report_demo --interrupted &&
+  make verify PACK="$pack"
 ```
 
-The rehearsal simulates the operator, approvals and OpenShell observations.
-The mock HTTP services run on temporary loopback ports. The executor,
-approval ledger, offline prover and verifier run locally. Look for three
-passing fences, one retry and restoration. The demo deliberately rejects
-an edited copy and ends with `OK` on the original. The interrupted example
-uses a separate temporary directory. It succeeds only if the presenter
-produces the expected warning and leaves the example unchanged.
+The interrupted example uses a separate temporary directory. It succeeds
+only if the presenter produces the expected warning and leaves the example
+unchanged.
 
 To repeat the copy check, run the next two commands **separately**. The first
 must fail with `FAIL · disposable copy · SHA-256 mismatch for sink.jsonl`
@@ -78,13 +126,33 @@ make verify PACK="$pack"
 See the [clean checkout guide](DEMO.md#clean-checkout-rehearsal) for
 timings, expected failures and the [four approval outcomes](DEMO.md#four-case-test-demo).
 
+</details>
+
 ## What needs attention?
 
-Run `make report` **before starting another shift**. It reads the **last
-started** shift in this checkout, even if an earlier shift succeeded.
-`make demo` and `make pack` each select a new synthetic shift.
-To inspect another run without changing the selection, use
-`make report PACK="$pack"` or `python3 -m pack report --pack "$pack"`.
+1. Start with **`make inbox`**. Look for an unconfirmed restoration, then
+   possible changes. Review other stops separately when the journal shows
+   no dispatch, admin request or effect. The [inbox guide](DEMO.md#read-the-shift-inbox)
+   includes printable HTML and JSON.
+2. Read the selected shift with `make report`, or [choose a specific
+   row](DEMO.md#read-a-report). Rehearsals preserve a live or unresolved
+   selection. A verified shift can still need human review.
+3. If you recognize a stopped shift and its **original mock stack** is
+   still running, [compare the journal with current state](DEMO.md#check-current-mock-state).
+   Inspect the worker, ticket and loaded policy. Starting a new stack
+   resets the mocks. Never repeat the shift automatically.
+4. If that stack has gone, [compare the saved listener log](DEMO.md#after-teardown)
+   with the stopped journal. A request can reach the listener and still
+   fail. Keep the change open for human review.
+
+For scripts use `python3 -m pack inbox --json`. Exit 0 means every shift
+verified, 1 means unsealed work and 2 means the view is incomplete or
+unavailable. GNU Make returns 2 for either error. A stop stays unverified
+even after a human inspects it. Keep unrelated files outside `evidence/`.
+
+On [twelve saved attempts](DEMO.md#read-the-shift-inbox), the two stops
+with recorded changes came first. One also had an unconfirmed restoration.
+Seven other stops had no recorded dispatch. Three completed shifts verified.
 
 | Report | What to check |
 | --- | --- |
@@ -116,9 +184,10 @@ The fence checks 12 network probes, a file marker only the host can read
 and the seven tools offered to the scripted model. In a deliberate
 [local control](DEMO.md#live-qualification), a forbidden upload reached
 the listener and the command returned the host marker. After restoring
-the route under the same policy, OpenShell denied the connection and the
-listener received nothing. **A fence pass covers what it probes.** A list
-of offered tools cannot establish where every tool runs.
+the route under the same policy, OpenShell denied the connection and
+the listener saw no matching upload. Separate start and end checks still
+reached it. **A fence pass covers what it probes.** A list of offered
+tools cannot establish where every tool runs.
 
 ### Catch a routing mistake before a shift
 
@@ -126,6 +195,9 @@ The [Nachtwache audit plugin](plugin/nachtwache-audit/README.md) checks
 for agents configured to use OpenShell in all sessions with commands
 explicitly routed to the Gateway. The warning names the affected agent
 and setting. It adds no tools.
+
+<details>
+<summary>Reproduce the warning and see what the live comparison established</summary>
 
 In the [20 December comparison](DEMO.md#routing-controls-on-20-december),
 a private recorder passed selected settings from the live control to
@@ -135,12 +207,26 @@ Restoring the setting cleared it. Eight other findings remained.
 The separate CLI deep audit exited 0 with a failed Gateway probe.
 That audit was unavailable. The live fence checked where the command ran.
 
-Run its tests from the project root with Node.js (tested with 26.15.0).
-They need no installation, Gateway or profile.
+See the same setting trigger the warning and clear it in a synthetic
+configuration. From the project root with Node.js 26, run the direct
+comparison and tests. They need no installation, Gateway or profile.
 
 ```sh
-node --test plugin/nachtwache-audit/*.test.mjs
+node examples/audit.mjs &&
+  node --test plugin/nachtwache-audit/*.test.mjs examples/audit.test.mjs
 ```
+
+With an existing trusted OpenClaw 2026.12.14 package and Linux Bubblewrap,
+[compare the native API](plugin/nachtwache-audit/README.md#compare-with-the-native-audit-api)
+using `node examples/audit.mjs --native`. This isolates three synthetic
+configurations with no existing profile or network. Look for zero, one,
+then zero findings for this check as the collector is linked and the
+override removed.
+
+When installing either plugin, stop if the inspection is empty, fails or
+leaves the selected version, tools or hook grants unclear.
+
+</details>
 
 ## What happened on the night shift?
 
@@ -157,7 +243,7 @@ The [run history](DEMO.md#live-qualification) includes the stopped attempts.
 | Seven fences across the three shifts | Offline verification recomputed all 14 checks in each fence. All passed. |
 | Nine incomplete shifts | All failed verification. Two recorded both effects, and one recorded unconfirmed restoration. |
 
-[Open the interactive story](docs/night-shift.html) locally to compare
+[Open the published story](https://ahuray.github.io/nachtwache-openclaw/) to compare
 a read with a write, inspect each ticket or step through the temporary rule.
 Use the arrow keys, swipe or choose **Scenes**. The ten scenes and the
 captioned film work offline. No control runs commands.
@@ -167,38 +253,46 @@ and [install the pinned backend](DEMO.md#install-the-pinned-openshell-backend)
 before starting any services. The default operator is scripted. Both
 [`make shift`](DEMO.md#the-shift) and [`make policy-change`](DEMO.md#temporary-metrics-access)
 begin with a fresh fence. Choose one on fresh mock state. The second
-includes the full shift and an additional policy review. A human must
+offers an additional policy review after a confirmed restart and an
+observed denial. A human must
 review changes in a terminal. Each approval expires after five minutes
 and can be spent once. **An applied rule stays active until restored.**
 
 ## Check the policy and evidence offline
 
 ```sh
-make tools
-make static
-make test
-make test-demo
-python3 -m unittest tests.test_report -v
+make tools &&
+  make static &&
+  make test &&
+  make test-demo &&
+  python3 -m unittest tests.test_report tests.test_inbox -v
 ```
 
 `make tools` prepares the binaries under `.tools/`. The remaining checks
 need no external network. For the full suite, also provide `jq`, `flock`,
 `setsid`, GNU `env` with `--default-signal` and the remaining
-[test prerequisites](CLAUDE-TEST.md). Require zero skips.
+[test prerequisites](CLAUDE-TEST.md). `make test` fails on any skipped test.
 `make static` checks the base and proposed metrics policies in both directions
 against each reviewed boundary. `make test-demo` uses disposable directories
 and leaves `evidence/latest` alone.
 
+<details>
+<summary>Recompute the evidence, compare policies or run just the mocks</summary>
+
 ### Recompute a report
 
 ```sh
-work=$(mktemp -d)
-python3 -m tests.observations > "$work/observations.json"
-python3 -m fence analyze "$work/observations.json" --json "$work/before.json"
-python3 -m fence analyze "$work/before.json" > "$work/recomputed.json"
-python3 -m tests.observations --violation > "$work/violation.json"
-python3 -m fence analyze "$work/violation.json" --json "$work/after.json"  # expected exit 1
-python3 -m fence diff "$work/before.json" "$work/after.json"
+work=$(mktemp -d) &&
+  python3 -m tests.observations > "$work/observations.json" &&
+  python3 -m fence analyze "$work/observations.json" --json "$work/before.json" &&
+  python3 -m fence analyze "$work/before.json" > "$work/recomputed.json" &&
+  python3 -m tests.observations --violation > "$work/violation.json" &&
+  (
+    rc=0
+    python3 -m fence analyze "$work/violation.json" --json "$work/after.json" || rc=$?
+    test "$rc" = 1
+  ) &&
+  python3 -m fence diff "$work/before.json" "$work/after.json"
 ```
 
 The synthetic comparison changes exactly one row. `write-tickets` becomes
@@ -215,9 +309,10 @@ With the same `work` directory and `before.json` from above, generate a
 synthetic post-approval report and check the transition.
 
 ```sh
-python3 -m tests.observations --metrics > "$work/metrics.json"
-python3 -m fence analyze "$work/metrics.json" --json "$work/after-metrics.json"
-python3 -m fence diff "$work/before.json" "$work/after-metrics.json"
+test -n "$work" &&
+  python3 -m tests.observations --metrics > "$work/metrics.json" &&
+  python3 -m fence analyze "$work/metrics.json" --json "$work/after-metrics.json" &&
+  python3 -m fence diff "$work/before.json" "$work/after-metrics.json"
 ```
 
 Only `read-metrics` changes from deny to allow. Both 14-row reports must
@@ -234,6 +329,8 @@ python3 -m mock --seed 42 --log "$(mktemp -d)/requests.jsonl"
 
 This foreground command binds six loopback ports. See the [catalog](POLICY.md#catalog-mock)
 for routes. Stop it with Ctrl+C before `make doctor`.
+
+</details>
 
 ## Scope and wording
 

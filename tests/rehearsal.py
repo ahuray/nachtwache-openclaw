@@ -51,7 +51,8 @@ def synthetic_json(windows):
     return rows
 
 
-def generate(root: Path, *, review=True, decline=None):
+def generate(root: Path, *, review=True, decline=None, on_start=publish.select):
+    """Fixtures select freely in disposable roots. User commands pass the protected selector."""
     if not OS.is_file() or not PROVER.is_file():
         raise FenceError("prepare the pinned CLI and prover with make tools")
     require(not root.is_symlink(), "linked evidence root")
@@ -60,7 +61,7 @@ def generate(root: Path, *, review=True, decline=None):
         fixture.prepare(stack)
         directory = root / fixture.shift.run
         directory.mkdir(mode=0o700, parents=True, exist_ok=False)
-        publish.select(directory)
+        on_start(directory)
         if decline == "restart":
             fixture.approve.side_effect = lambda *_: ""
         elif decline == "policy":

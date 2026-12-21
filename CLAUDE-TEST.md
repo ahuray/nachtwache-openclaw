@@ -15,7 +15,7 @@ owner a short, evidence-based report in chat. Leave the source unchanged.
   downloads, model calls, logins, browser, Docker, real services or real data.
 - Do not start a Gateway, sandbox, agent or live shift. Do not run `make up`,
   `make down`, `make fence`, `make break`, `make shift`, `make policy-change`,
-  `make passkey-check`, `make doctor`, `make tools` or live recipe scripts.
+  `make check-state`, `make passkey-check`, `make doctor`, `make tools` or live recipe scripts.
   Some tests check startup refusal in an isolated fake home before any
   service starts. Leave those fixtures intact.
 - Do not develop or execute bypasses, probes, exploits or evasion techniques.
@@ -60,9 +60,10 @@ is a separate prerequisite for the [plugin tests](plugin/nachtwache-audit/README
 
 Run the following single Bash block from the supplied root. It tests the
 committed HEAD or the supplied release tree, prints the revision, checks tool versions,
-uses an empty home and removes only its own temporary directory. The test
-suite must finish with a plain `OK` and no skips. If a command fails, keep
-its stage, exit status and a redacted diagnostic in the report.
+uses an empty home and removes only its own temporary directory. The
+`make test` gate fails if no Python tests run or any test skips. Require a
+plain `OK`. The plugin tests run separately. If a command fails, keep its
+stage, exit status and a redacted diagnostic in the report.
 
 ```bash
 (
@@ -72,14 +73,16 @@ its stage, exit status and a redacted diagnostic in the report.
   work="$(mktemp -d)"
   trap 'rm -rf -- "$work"' EXIT
   mkdir "$work/src" "$work/home" "$work/tmp"
+  inputs=(Makefile README.md DEMO.md CREDITS.md POLICY.md CLAUDE-TEST.md
+          docs examples fence mock pack plugin policy recipe shift submission tests spike/results)
   if [[ -e .git ]]; then
     revision="$(git rev-parse --verify HEAD)"
-    git archive "$revision" Makefile fence mock pack plugin policy recipe shift tests spike/results |
+    git archive "$revision" "${inputs[@]}" |
       tar -xf - -C "$work/src"
   else
     revision="$(cat REVISION)"
     [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
-    cp -R Makefile fence mock pack plugin policy recipe shift tests spike "$work/src/"
+    cp -R --parents "${inputs[@]}" "$work/src/"
   fi
   printf 'Testing revision %s\n' "$revision"
   for tool in openshell openshell-prover; do
@@ -111,17 +114,20 @@ make static
 printf 'Regression suite\n'
 rc=0
 make test >"$TMPDIR/unit.log" 2>&1 || rc=$?
-grep -E '^(Ran [0-9]+ tests|OK|FAILED|FAIL: test_|ERROR: test_)' "$TMPDIR/unit.log" || true
+grep -E '^(Ran [0-9]+ tests|OK|FAILED|BLOCKED ·|FAIL: test_|ERROR: test_)' "$TMPDIR/unit.log" || true
 if [[ "$rc" != 0 ]]; then exit "$rc"; fi
 grep -Fxq 'OK' "$TMPDIR/unit.log" || { printf 'BLOCKED · check for skipped tests\n'; exit 2; }
 printf 'Native collector fixtures\n'
 plugin_rc=0
 if command -v node >/dev/null; then
-  node --test plugin/nachtwache-audit/*.test.mjs >"$TMPDIR/node.log" 2>&1 || plugin_rc=$?
+  node --test plugin/nachtwache-audit/*.test.mjs examples/audit.test.mjs >"$TMPDIR/node.log" 2>&1 || plugin_rc=$?
   grep -E ' (tests|pass|fail|skipped|cancelled|todo) [0-9]+$' "$TMPDIR/node.log" || true
   for field in fail skipped cancelled todo; do
     grep -Eq " $field 0$" "$TMPDIR/node.log" || plugin_rc=1
   done
+  grep -Eq ' pass [1-9][0-9]*$' "$TMPDIR/node.log" || plugin_rc=1
+  node examples/audit.mjs >"$TMPDIR/collector"
+  grep -F 'critical · Agent operator' "$TMPDIR/collector"
 else
   printf 'BLOCKED · Node.js required for collector tests\n'
   plugin_rc=2
@@ -131,8 +137,10 @@ make test-demo
 test ! -e evidence
 printf 'Fresh synthetic evidence pack\n'
 python3 -B -m pack demo
-pack="evidence/$(cat evidence/latest)"
+pack="evidence/$(cat evidence/last-demo)"
 [[ "$pack" =~ ^evidence/[0-9a-f]{16}$ ]]
+cmp evidence/last-demo evidence/latest
+cp evidence/latest "$TMPDIR/selected"
 printf 'Morning report and synthetic interruption\n'
 make report PACK="$pack" >"$TMPDIR/morning"
 python3 -B -m pack report --pack "$pack" >"$TMPDIR/python-report"
@@ -144,7 +152,21 @@ python3 -B -m tests.report_demo --interrupted >"$TMPDIR/stopped"
 grep -F 'STOPPED · UNSEALED' "$TMPDIR/stopped"
 grep -F 'Restoration unconfirmed' "$TMPDIR/stopped"
 grep -F 'Expected report exit 1' "$TMPDIR/stopped"
-[[ "$pack" == "evidence/$(cat evidence/latest)" ]]
+python3 -B -m pack inbox --json >"$TMPDIR/inbox"
+jq -e '.schema=="nachtwache.inbox.v1" and .exit_code==0 and (.runs|length)==1 and
+       .runs[0].status=="verified" and .runs[0].policy=="restored"' "$TMPDIR/inbox" >/dev/null
+python3 -B -m tests.inbox_demo >"$TMPDIR/exercise"
+grep -F '1 unresolved · 1 verified' "$TMPDIR/exercise"
+grep -F 'Expected inbox exit 1' "$TMPDIR/exercise"
+grep -F 'Before sending · Healthy worker, fixed comment absent' "$TMPDIR/exercise"
+grep -F 'Before confirming the reply · Healthy worker, fixed comment present' "$TMPDIR/exercise"
+grep -F 'Both alerts remain unverified' "$TMPDIR/exercise"
+python3 -B -m tests.inbox_demo --saved-log >"$TMPDIR/arrivals"
+grep -F 'Comment request · no matching entry' "$TMPDIR/arrivals"
+grep -F 'Comment request · matching arrival' "$TMPDIR/arrivals"
+[[ $(grep -Fxc 'Comparison exit 1' "$TMPDIR/arrivals") == 2 ]]
+cmp "$TMPDIR/selected" evidence/latest
+cmp "$TMPDIR/selected" evidence/last-demo
 make verify PACK="$pack" >"$TMPDIR/before"
 grep -Fq 'SYNTHETIC REPLAY' "$TMPDIR/before"
 grep -Fq '3 fences recomputed' "$TMPDIR/before"
@@ -177,8 +199,11 @@ CHECKS
 
 `python3 -B -m pack demo` is the synthetic part of `make demo`. The block
 runs static checks separately and never invokes the downloader. It creates
-one fresh pack in the temporary tree. Never paste the raw pack or the
-unfiltered log into a report. A temporary shift ID need not be shared.
+one fresh pack in the temporary tree. The rehearsal records its own path
+in `evidence/last-demo`. In this clean copy `evidence/latest` must select the
+same pack. The interrupted example and two-shift exercise must leave both pointers unchanged.
+Never paste the raw pack or the unfiltered log into a report. A temporary
+shift ID need not be shared.
 
 For Git, the block deliberately tests the named commit and excludes all
 local edits. For the distribution archive, `REVISION` identifies the Git
@@ -233,8 +258,11 @@ to these defensive contracts. Cite a path and test method for each mismatch.
 | Separate metrics approval, retry and restoration | `shift/observations.py`, `shift/drafts.py`, `shift/review.py` | `test_shift.py`, `test_shift_observations.py`, `test_drafts.py`, `test_policy_approval.py`, `test_retry.py`, `test_review.py` |
 | Complete packs, latest selection and offline recomputation | `pack/storage.py`, `pack/replay.py`, `pack/ocsf.py` | `test_storage.py`, `test_pack*.py`, `test_supervisor.py`, `test_demo.py` |
 | Read-only morning report and unsealed alerts | `pack/report.py`, `pack/interrupted.py` | `test_report.py`, `report_demo.py` |
+| Saved listener arrivals after mock teardown | `examples/reconcile.py`, `tests/inbox_demo.py` | `test_reconcile.py` |
+| Inbox, rehearsal selection and interrupted acknowledgements | `pack/inbox.py`, `pack/publish.py`, `shift/executor.py` | `test_inbox.py`, `test_rehearsal_selection.py`, `test_effects.py` |
 | Embedded operator task boundaries and approval text | `shift/operator.py`, `shift/approval.py` | `test_shift_prompts.py` |
 | Configuration diagnostics and control restoration | `recipe/audit.py`, `recipe/break.sh` | `test_audit.py`, `test_recipe.py` |
+| Isolated install instructions, teardown and required test coverage | `plugin/nachtwache-audit/README.md`, `recipe/down.sh`, `recipe/doctor.py`, `tests/strict.py` | `test_onboarding.py` |
 
 Historical `spike/results/` summaries can be compared only. Keep them out of
 the new verdicts. For terminology see `ARCHITECTURE.md`, `POLICY.md` and

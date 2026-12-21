@@ -1,4 +1,4 @@
-.PHONY: doctor tools static up fence break down shift policy-change passkey-check test pack verify tamper report demo test-demo
+.PHONY: doctor tools static up fence break down shift policy-change check-state passkey-check test pack verify tamper report inbox demo workshop handover-demo test-demo
 .DEFAULT_GOAL := doctor
 
 doctor:
@@ -26,6 +26,10 @@ shift policy-change:
 passkey-check:
 	@python3 recipe/passkey.py
 
+# Explicit local readback for the human. Never part of offline evidence review.
+check-state:
+	@python3 -B -m shift.status
+
 # These targets never start an agent, gateway, live probes or the live control.
 pack:
 	@python3 -m pack pack
@@ -33,9 +37,19 @@ pack:
 verify tamper report:
 	@python3 -m pack $@ $(if $(filter command line,$(origin PACK)),--pack="$$PACK",)
 
+inbox:
+	@python3 -m pack inbox
+
+handover-demo: tools
+	@python3 -B -m tests.inbox_demo
+
 demo: tools
 	@$(MAKE) --no-print-directory static
 	@python3 -m pack demo
+
+# Prepared tools only. The human reviews disposable mock actions in a terminal.
+workshop:
+	@python3 -B -m tests.workshop
 
 # Prepared tools only. All four shifts and their latest pointer are disposable.
 test-demo:
@@ -44,4 +58,4 @@ test-demo:
 test:
 	@for file in recipe/*.sh; do bash -n "$$file" || exit 1; done
 	@python3 -m compileall -q fence recipe mock pack shift tests
-	@python3 -m unittest discover -s tests -v
+	@python3 -m tests.strict

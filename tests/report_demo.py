@@ -2,7 +2,7 @@
 import argparse
 import subprocess
 import sys
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
 
 from fence.cli import ERRORS
 from fence.evidence import require
@@ -34,7 +34,8 @@ def check_alert(directory):
     return text
 
 
-def interrupted():
+@contextmanager
+def stopped_shift():
     require(OS.is_file() and PROVER.is_file(), "prepare the pinned CLI and prover with make tools")
     with ExitStack() as stack:
         # Seed 42 and actual loopback mocks, with simulated decisions and a failed restore.
@@ -49,7 +50,12 @@ def interrupted():
             fixture.shift.record("stopped", error=str(exc))
         else:
             raise FenceError("the simulated restoration failure did not occur")
-        return check_alert(fixture.shift.directory)
+        yield fixture.shift.directory
+
+
+def interrupted():
+    with stopped_shift() as directory:
+        return check_alert(directory)
 
 
 def main():

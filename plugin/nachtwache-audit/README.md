@@ -9,17 +9,61 @@ checks runtime observations separately.
 
 ## Check the collector offline
 
-From the repository root, use Node.js 26.15.0 (tested here). No npm install,
-OpenClaw profile or service is needed. The Python rehearsal is independent.
+Run this from the repository root with Node.js 26 (tested on 26.13.1 and
+26.15.0). The [example](../../examples/audit.mjs) calls the collector
+directly on two synthetic agents. It needs no npm install, OpenClaw,
+credentials or services.
 
 ```sh
-node --test plugin/nachtwache-audit/*.test.mjs
+node examples/audit.mjs
 ```
 
-The tests include a synthetic operator inheriting a Gateway route and
-the same operator after the setting is removed. An agent's explicit
-`auto`, `sandbox` or `node` selection clears this specific mismatch.
-No result here tells you that the other configuration is safe.
+Both agents inherit OpenShell in all sessions. Only `operator` inherits
+the global Gateway route. The other agent, `reviewer`, selects `sandbox`.
+Look for one critical warning naming `operator` and the inherited
+`tools.exec.host` setting. Removing that setting from the fixture clears
+the warning. This checks configuration only.
+
+### Compare with the native audit API
+
+This optional command needs Linux, Bubblewrap (`bwrap` with user namespaces
+available) and a trusted local copy of the **OpenClaw 2026.12.14** npm
+distribution with its dependencies inside the package directory. The
+example checks `node_modules/openclaw` at the repository root first.
+If absent, it looks in `lib/node_modules/openclaw` under the running
+Node installation prefix. It downloads and installs nothing.
+
+```sh
+node examples/audit.mjs --native
+```
+
+The example runs OpenClaw's version-specific internal audit API in a
+separate network namespace with an empty temporary `nightshift` home.
+It mounts the local package and plugin read-only, enables collector
+discovery and disables filesystem checks and the Gateway probe. The
+link exists only in the synthetic settings. No existing profile is used.
+
+| Synthetic configuration | Expected `nachtwache.exec-host-routing` result |
+| --- | --- |
+| Stock API, Gateway override | Absent |
+| Local collector linked, same override | One critical finding for `operator` |
+| Local collector still registered, override removed | Absent |
+
+Only this finding is summarized. Other findings can exist. A missing
+collector, inconsistent severity totals, incompatible installation or timeout
+returns a nonzero exit with no comparison. This example is separate
+from the [recorded live control](#results-on-20-december-2026) and
+its unavailable CLI deep audit.
+
+### Run the tests
+
+The tests use stand-ins for the native API and need only Node.js.
+They also cover `auto`, `sandbox` and `node` overrides. An absent
+finding cannot establish that an alternative route is safe.
+
+```sh
+node --test plugin/nachtwache-audit/*.test.mjs examples/audit.test.mjs
+```
 
 ## Install locally in the isolated profile
 
@@ -33,19 +77,22 @@ In the same isolated shell as the stack, set both hook grants to false
 **before linking**. On a fresh profile, the 2026.12.14 preview otherwise
 offered prompt modification. A missing-plugin warning for this ID can
 appear between the patch and installation. Stop on any unrelated config
-error or unexpected permission.
+error or unexpected permission. The commands below stop at the first
+failure. Resolve it before proceeding.
 
 ```sh
-openclaw --profile nightshift config patch --stdin <<'JSON'
+openclaw --profile nightshift config patch --stdin <<'JSON' &&
 {"plugins":{"entries":{"nachtwache-audit":{"hooks":{"allowPromptModification":false,"allowConversationAccess":false}}}}}
 JSON
-openclaw --profile nightshift plugins install --link "$PWD/plugin/nachtwache-audit"
+openclaw --profile nightshift plugins install --link "$PWD/plugin/nachtwache-audit" &&
 openclaw --profile nightshift plugins inspect nachtwache-audit
 ```
 
 Confirm the preview refers to the reviewed local directory with prompt
 modification and conversation access both denied. After installation
-check that the plugin is enabled. Keep the full audit private. Run this
+check that the plugin is enabled, exposes no tools and retains both
+denials. Stop if inspection fails, prints nothing or leaves any of these
+settings unclear. Keep the full audit private. Run this
 check while the isolated Gateway is ready.
 
 ```sh
@@ -71,12 +118,20 @@ ran without errors or suppression. Otherwise the audit remains unavailable.
 
 ## Remove the link
 
+Preview the removal in the same isolated shell.
+
 ```sh
 openclaw --profile nightshift plugins uninstall nachtwache-audit --dry-run
+```
+
+Stop if the preview fails or includes unexpected changes. After reviewing
+the preview, run the removal separately and confirm the intended change.
+
+```sh
 openclaw --profile nightshift plugins uninstall nachtwache-audit
 ```
 
-Review the preview before confirming. Verify the linked path is gone and
+Verify the linked path is gone and
 the prior profile settings are intact. The [uninstall command](https://docs.openclaw.ai/cli/plugins/uninstall-and-update)
 can retain a disabled marker. See [local installation](https://docs.openclaw.ai/cli/plugins/install)
 for link behavior.

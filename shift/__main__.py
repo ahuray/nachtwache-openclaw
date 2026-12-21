@@ -8,6 +8,7 @@ import sys
 from fence.cli import ERRORS, reason
 from fence.runtime import RUN, FenceError
 from pack.publish import close_live, select
+from pack.report import has_manifest
 
 from .approval import require_terminal
 from .operator import REPLAY
@@ -44,8 +45,19 @@ def main():
                 status = shift.run_shift(review_metrics=args.review_metrics)
                 close_live(shift)
             except (*ERRORS, KeyboardInterrupt) as exc:
-                shift.record("stopped", error=reason(exc))
-                raise
+                # The final directory sync can fail after the manifest link.
+                # A stop record would then change bytes covered by the manifest.
+                try:
+                    published = has_manifest(shift.directory)
+                except ERRORS:
+                    published = None
+                if published is False:
+                    shift.record("stopped", error=reason(exc))
+                    raise
+                state = "manifest present" if published else "manifest status unknown"
+                print(f"[{shift.mode}] stopped · {state} · close unconfirmed. "
+                      "Preserve the pack and verify it before acting. Do not retry the shift.", file=sys.stderr)
+                return 130 if isinstance(exc, KeyboardInterrupt) else 2
             shift.say("Evidence pack closed")
             return status
     except (*ERRORS, KeyboardInterrupt) as exc:

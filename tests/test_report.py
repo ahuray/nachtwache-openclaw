@@ -79,6 +79,9 @@ class ReportCase(unittest.TestCase):
             self.assertIn("Attention required", out.getvalue())
             self.assertIn("source unconfirmed", out.getvalue())
             self.assertIn("unverified", out.getvalue())
+            for line in out.getvalue().splitlines():
+                if "Executor recorded confirmation" in line:
+                    self.assertIn("Executor recorded confirmation · unverified", line)
             self.assertNotIn("Morning report", out.getvalue())
             self.assertNotIn("Verified offline", out.getvalue())
         return out.getvalue()
@@ -217,6 +220,42 @@ class ReportTests(ReportCase):
                 if self.rows[i - 1]["kind"] == "restored":
                     self.assertIn("Restoration recorded · unverified", text)
                     self.assertIn("report missing", text)
+
+    def test_healthy_readback_does_not_resolve_historical_uncertainty(self):
+        from mock.admin import restart_comment
+        from shift import status
+
+        requested = next(i for i, row in enumerate(self.rows) if row["kind"] == "policy_requested")
+        rows = stop(self.rows[:requested + 1])
+        rows[-1]["kind"] = "restore_unconfirmed"
+        self.journal.write_bytes(lines(stop(rows)))
+        before = tree(self.root)
+        state = ("2026-12-21T07:00:00Z", "healthy", 10, [restart_comment("svc-b")], False)
+        with (patch.object(status, "_observe", return_value=state) as observe,
+              redirect_stdout(io.StringIO()) as out, redirect_stderr(out)):
+            self.assertEqual(status.main(["--compare", str(self.current)]), 1)
+            observe.assert_called_once_with(self.rows[0]["sandbox"])
+        text = out.getvalue()
+        self.assertIn("Restoration unconfirmed", text)
+        self.assertEqual(text.count("Executor recorded confirmation"), 2)
+        self.assertIn("Loaded policy · base", text)
+        self.assertIn("fixed comment present", text)
+        self.assertIn("remains unverified", text)
+        self.assertNotIn("Verified offline", text)
+        self.assertEqual(tree(self.root), before)
+
+    def test_compare_never_queries_a_stack_for_a_seal_or_a_recorded_offline_fence(self):
+        from shift import status
+
+        self.journal.write_bytes(lines(stop(self.rows[:1])))
+        (self.current / "fence.json").write_bytes(self.files["fence.json"])
+        self.assertIn("STOPPED", self.report(1))
+        with (patch.object(status, "_observe") as observe,
+              redirect_stdout(io.StringIO()) as out, redirect_stderr(out)):
+            for path in (self.approved, self.current):
+                self.assertEqual(status.main(["--compare", str(path)]), 2)
+            observe.assert_not_called()
+        self.assertIn("offline", out.getvalue())
 
     def test_declined_restart_cannot_conceal_a_dispatch_or_recorded_effect(self):
         declined = deepcopy(self.rows[:4])
@@ -501,7 +540,11 @@ class ReportTests(ReportCase):
                 self.assertIn("Separate upload probe denied.", text)
                 self.assertEqual("No executor request" in text, restart == "declined")
                 self.assertEqual("Ticket comment confirmed." in text, restart == "confirmed")
-                self.assertEqual("Metrics review pending." in text, policy == "pending")
+                self.assertEqual("Metrics review pending." in text, policy == "pending" and restart == "confirmed")
+                self.assertEqual("Keep T-1013 open. No prompt to resume. Do not rerun this shift." in text,
+                                 policy == "pending" and restart == "confirmed")
+                self.assertEqual("Metrics review was not offered." in text, restart == "declined")
+                self.assertEqual("Access stayed closed." in text, policy != "restored")
                 self.assertEqual("Metrics access declined." in text, policy == "declined")
                 self.assertEqual("No operator retry." in text, policy != "restored")
                 self.assertEqual("One operator retry" in text, policy == "restored")

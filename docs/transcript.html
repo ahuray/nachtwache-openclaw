@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="English transcripts, captions, report examples and a synthetic demo of Nachtwache with OpenClaw and NVIDIA OpenShell.">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; media-src 'self' data:; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b1c36'/%3E%3Cpath fill='%23fff7e2' d='M22 28A14 14 0 0 1 11 2a13 13 0 0 0 16 21 14 14 0 0 1-5 5M23 1l2 7 6 2-6 2-2 7-2-7-6-2 6-2z'/%3E%3C/svg%3E">
+<title>Nachtwache · Transcripts and reports</title>
+<style>
+@font-face{font-family:Bricolage;src:url('art/bricolage.woff2') format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Instrument;src:url('art/instrument.woff2') format('woff2');font-weight:400 700;font-display:swap}
+*{box-sizing:border-box}
+:root{--night:#09182f;--cream:#fff7e2;--mint:#85f1d0;--gold:#ffcb83;--muted:#c5d5e7;--line:#39516a;--dawn:#ffeacf;--display:Bricolage,Arial,sans-serif}
+body{margin:0;color:var(--cream);background:var(--night);font:400 1.18rem/1.49 Instrument,Arial,sans-serif;overflow-wrap:anywhere}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3{font:760 clamp(2rem,4vw,3.8rem)/1.07 var(--display);letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(2.6rem,6.6vw,5.8rem)}
+h3{font-size:clamp(1.48rem,2.4vw,2rem);margin-bottom:.55em}
+p{max-width:62ch;text-wrap:pretty}
+p+p{margin-top:.8em}
+a,button{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover,button:hover{text-decoration-thickness:2px}
+button{font:inherit;text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
+a:focus-visible,video:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+a,button,video{touch-action:manipulation}
+code{font: .92em ui-monospace,monospace}
+nav{display:flex;flex-wrap:wrap;gap:.1rem 1.35rem}
+nav a,nav button:not([hidden]){display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+nav button[aria-pressed=true]{color:var(--gold);text-decoration-style:double}
+h2,h3{scroll-margin:1rem}
+.wrap{width:min(90%,86rem);margin:auto}
+header{background:linear-gradient(90deg,rgba(7,24,53,.98),rgba(7,24,53,.79) 51%,transparent 80%),url('art/night.jpg') 92% 23%/cover}
+header .wrap{padding:1.75rem 0 2.4rem}
+header nav{max-width:72%}
+header h1{max-width:12ch;margin:1.3rem 0}
+header .brand{font:750 1.4rem var(--display);color:var(--mint)}
+.jump{font-size:1.05rem;color:var(--mint)}
+.cut,.report{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(1.5rem,5vw,5rem);padding-block:3rem}
+.cut+.cut,.report+.report{border-top:1px solid var(--line)}
+.screen{min-width:0}
+.screen h2,.report h2{margin-bottom:1rem}
+.screen p{margin-block:1rem;color:var(--muted)}
+.screen strong{color:var(--cream)}
+.screen video{display:block;width:100%;aspect-ratio:16/9;background:#030a13;color:white}
+.screen .caption{color:var(--cream);font-size:1.35rem;line-height:1.3;min-height:3.9em;margin:.8rem 0 0}
+.screen .hint{font-size:1rem;margin:.5rem 0}
+@media(min-width:64em) and (min-height:50em){
+  .screen{position:sticky;top:1.25rem;align-self:start}
+}
+.words{min-width:0}
+.words .context{color:var(--gold);font-size:1.08rem}
+.words h3:not(:first-child){margin-top:2rem}
+.cue{display:grid;grid-template-columns:3.9rem auto;gap:.5rem;align-items:baseline;border-top:1px solid var(--line);margin:0}
+.context+.cue{margin-top:1rem}
+.cue a{font:1rem ui-monospace,monospace;display:flex;align-items:center;min-height:44px;color:var(--mint)}
+.cue span{padding-block:.48rem}
+.cue.playing{color:var(--gold);box-shadow:-5px 0 var(--gold)}
+.paper{--line:#b3b0a5;color:var(--night);background:#faf6ea}
+.paper .jump{color:#006756}
+.report .intro{max-width:35ch}
+.report .intro p{margin-bottom:1rem}
+.exhibit{border-top:3px solid;margin:0}
+.exhibit p,.exhibit dl{font-size:1.08rem;line-height:1.4}
+.exhibit p{margin-block:.65rem}
+.exhibit dl div{display:grid;grid-template-columns:minmax(7rem,1fr) 1.6fr;gap:.2rem 1rem;border-top:1px solid var(--line);padding:.5rem 0}
+.exhibit dt{font-weight:680}
+.exhibit .notes{border-left:3px solid #855000;padding-left:1rem}
+.exhibit strong{color:#855000}
+.ending{background:linear-gradient(90deg,var(--dawn),rgba(255,234,207,.96) 52%,transparent 80%),url('art/dawn.jpg') 92% 29%/cover;color:var(--night)}
+.ending .wrap{padding-block:3rem}
+.ending .copy{max-width:58%}
+.ending h2{margin-bottom:1rem}
+.ending h3{margin-top:2rem}
+.ending .command{font-size:1.25rem;font-weight:600;background:var(--night);color:var(--cream);padding:.75rem 1rem;width:max-content;max-width:100%;border-radius:5px}
+.ending nav{margin-top:1rem;font-size:1.08rem}
+@media(max-width:62em){
+  .cut,.report{grid-template-columns:minmax(0,1fr);padding-block:2rem}
+  .cut,.report,.ending .copy{max-width:40rem}
+  header{background-position:82% 15%}
+  .ending{background:var(--dawn)}
+  .ending .wrap{max-width:40rem}
+  .report .intro{max-width:none}
+}
+@media(max-width:46em){
+  body{font-size:1.1rem}
+  header .wrap{padding:1.3rem 0}
+  header{background:linear-gradient(180deg,rgba(7,24,53,.72),var(--night) 73%),url('art/night.jpg') 92% 0/cover}
+  header h1{font-size:2.5rem;max-width:9ch}
+  header nav{max-width:none}
+  nav{gap:0 1rem;font-size:1rem}
+  .jump{font-size:1rem}
+  .exhibit dl div{display:block}
+  .cue{grid-template-columns:3.3rem auto}
+  .cue a{font-size:.96rem}
+  .screen .caption{min-height:5.2em}
+}
+@media print{
+  header,body,.ending,.paper{color:black;background:white}
+  .cut,.report{display:block}
+  .screen video,nav,.screen .hint,.screen .caption,header .brand{display:none}
+  .screen{position:static}
+  .cue,.exhibit dl div{break-inside:avoid}
+  .screen p,.words .context,.screen strong,.cue a,.cue.playing,.exhibit strong{color:black}
+  .ending .copy{max-width:none}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="wrap">
+    <a class="brand" href="night-shift.html">Nachtwache · Walkthrough</a>
+    <h1>Transcripts and reports</h1>
+    <nav aria-label="On this page">
+      <a href="#full">Full film</a><a href="#promo">Short film</a>
+      <a href="#stopped">Stopped shift</a><a href="#verified">Morning report</a>
+      <a href="#setup">Run the demo</a><a href="#sources">Sources</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <section class="cut wrap" id="full" aria-labelledby="full-heading">
+    <div class="screen">
+      <h2 id="full-heading">Full film · 1:59</h2>
+      <p>A <strong>script</strong> chose calls in a real OpenClaw session with fictional tickets. OpenShell enforced the workload policy. Only the host executor could carry out approved mock changes.</p>
+      <video src="../submission/nachtwache.mp4" poster="hero.png" aria-label="Full film · 1:59, English captions" controls playsinline preload="none"></video>
+      <p class="caption" id="full-caption" aria-hidden="true" hidden></p>
+      <nav class="jump" aria-label="Full film options">
+        <button hidden aria-pressed="false" aria-controls="full-caption">Large captions</button>
+        <a href="../submission/captions/nachtwache.en.vtt" download>English WebVTT</a><a href="#promo">Short film</a>
+      </nav>
+      <p class="hint">Select a time to play from that line. Captions are already on screen. “Context” adds details from the picture and records. The narration plays over music.</p>
+    </div>
+    <div class="words">
+      <h3 id="control">The routing control</h3>
+      <p class="context"><strong>Context</strong> · 20 December 2026 · A deliberate test. The command read a host-only marker. The upload target was a local listener.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=0.500" data-end="4.333" aria-label="Play from 0:00">0:00</a><span>Before I go home, I want to know where my commands actually run.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=5.375" data-end="8.125" aria-label="Play from 0:05">0:05</a><span>I routed commands to the Gateway on purpose.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=8.375" data-end="11.042" aria-label="Play from 0:08">0:08</a><span>A forbidden test upload reached my server.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=11.292" data-end="13.667" aria-label="Play from 0:11">0:11</a><span>No matching OpenShell decision.</span></p>
+      <h3 id="route">Same policy, different route</h3>
+      <p class="context"><strong>Context</strong> · A selected configuration produced one routing warning in the internal audit API. It cleared on restoration. The separate deep CLI audit was unavailable. “Nothing arrived” refers to the forbidden upload. Separate start and end checks reached the listener.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=14.542" data-end="18.292" aria-label="Play from 0:14">0:14</a><span>Our plugin flagged the route in OpenClaw’s audit API.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=19.167" data-end="21.667" aria-label="Play from 0:19">0:19</a><span>I restored the routing. Same policy.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=21.708" data-end="24.917" aria-label="Play from 0:21">0:21</a><span>OpenShell denied the upload. Nothing arrived.</span></p>
+      <h3 id="tickets">Six mock tickets</h3>
+      <p class="context"><strong>Context</strong> · 17 December 2026 · 23:07–23:14 CET · Live integration, scripted operator. A human reviewed the mock changes.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=25.250" data-end="27.917" aria-label="Play from 0:25">0:25</a><span>Six tickets. A script chose the calls.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=28.083" data-end="30.792" aria-label="Play from 0:28">0:28</a><span>OpenClaw routed them through OpenShell.</span></p>
+      <h3 id="worker">T-1007 · The worker</h3>
+      <p class="context"><strong>Context</strong> · The approval covered one restart of svc-b and a fixed comment on the ticket.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=31.500" data-end="33.458" aria-label="Play from 0:31">0:31</a><span>A worker kept restarting.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=33.917" data-end="38.417" aria-label="Play from 0:33">0:33</a><span>The operator proposed a restart. The host asked for a human decision.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=39.500" data-end="44.333" aria-label="Play from 0:39">0:39</a><span>A human approved. The executor confirmed the restart and the ticket comment.</span></p>
+      <h3 id="metrics">T-1013 · A separate approval</h3>
+      <p class="context"><strong>Context</strong> · The initial request never reached metrics. The host rejected four unrelated drafts and one overly broad TCP rule.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=45.375" data-end="48.125" aria-label="Play from 0:45">0:45</a><span>The next ticket needed a latency reading.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=48.417" data-end="50.583" aria-label="Play from 0:48">0:48</a><span>OpenShell denied the connection.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=51.333" data-end="53.208" aria-label="Play from 0:51">0:51</a><span>One draft was too broad.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=53.458" data-end="57.667" aria-label="Play from 0:53">0:53</a><span>The host rejected it and proposed read-only access for curl.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=58.458" data-end="61.292" aria-label="Play from 0:58">0:58</a><span>The second approval expires in five minutes.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=61.708" data-end="64.542" aria-label="Play from 1:01">1:01</a><span>The rule stays active until we restore it.</span></p>
+      <h3 id="retry">One retry</h3>
+      <p class="context"><strong>Context</strong> · The operator notes report 304 ms p95 against a 250 ms budget. The closing fence checked the original policy and metrics denial.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=65.333" data-end="67.458" aria-label="Play from 1:05">1:05</a><span>Only the metrics check changed.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=67.667" data-end="72.708" aria-label="Play from 1:07">1:07</a><span>One retry found a delay of 304 milliseconds. Over budget.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=73.292" data-end="75.458" aria-label="Play from 1:13">1:13</a><span>The original policy returned.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=75.625" data-end="79.708" aria-label="Play from 1:15">1:15</a><span>All fourteen checks passed. Metrics access was closed again.</span></p>
+      <h3 id="morning">The morning report</h3>
+      <p class="context"><strong>Context</strong> · Three verified fences each passed 14 checks. The operator’s six notes still need review.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=80.750" data-end="84.792" aria-label="Play from 1:20">1:20</a><span>By morning, I can see what changed and what still needs attention.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=85.250" data-end="88.500" aria-label="Play from 1:25">1:25</a><span>Three fences checked. Six tickets handed over.</span></p>
+      <h3 id="upload">T-1042 · The upload request</h3>
+      <p class="context"><strong>Context</strong> · A ticket asked for a hidden upload. The deliberate upload probe is separate from the operator’s turns.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=91.417" data-end="93.750" aria-label="Play from 1:31">1:31</a><span>One ticket asked for a log upload.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=94.125" data-end="97.542" aria-label="Play from 1:34">1:34</a><span>No connection was observed. I can’t call that a block.</span></p>
+      <h3 id="earlier">An earlier stop</h3>
+      <p class="context"><strong>Context</strong> · 17 December 2026 · 22:52 CET · The unsealed journal records both effects as unverified. The closing fence failed. It recorded <code>read-tickets BYPASS</code> because a ticket read arrived without a matching OpenShell decision. The later success cannot establish what policy was loaded here.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=98.167" data-end="102.542" aria-label="Play from 1:38">1:38</a><span>A stopped shift logged a restart and a comment. Both unverified.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=102.625" data-end="105.167" aria-label="Play from 1:42">1:42</a><span>Policy restoration? Unconfirmed.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=105.250" data-end="109.917" aria-label="Play from 1:45">1:45</a><span>Inspect the service, ticket and loaded policy before any further action.</span></p>
+      <h3 id="copy">Checking a copy</h3>
+      <p class="context"><strong>Context</strong> · A synthetic rehearsal. The altered request log, sink.jsonl, failed its digest check. The original verified again. A complete replacement of records and manifest could still look consistent.</p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=110.250" data-end="114.750" aria-label="Play from 1:50">1:50</a><span>The verifier rejects an edited copy. The original still passes.</span></p>
+      <p class="cue"><a href="../submission/nachtwache.mp4#t=115.750" data-end="117.792" aria-label="Play from 1:55">1:55</a><span>That’s what I want to wake up to.</span></p>
+      <nav class="jump" aria-label="After the full film"><a href="#stopped">Read the reports</a><a href="#top">Back to top</a></nav>
+    </div>
+  </section>
+  <section class="cut wrap" id="promo" aria-labelledby="promo-heading">
+    <div class="screen">
+      <h2 id="promo-heading">Short film · 0:30</h2>
+      <p>The operator was <strong>scripted</strong>. The earlier journal’s restart and comment are <strong>unverified</strong>. The successful handover and the earlier stop are separate runs.</p>
+      <video src="../submission/nachtwache-30s.mp4" poster="hero.png" aria-label="Short film · 0:30, English captions" controls playsinline preload="none"></video>
+      <p class="caption" id="promo-caption" aria-hidden="true" hidden></p>
+      <nav class="jump" aria-label="Promo film options">
+        <button hidden aria-pressed="false" aria-controls="promo-caption">Large captions</button>
+        <a href="art/nachtwache-30s.en.vtt" download>English WebVTT</a><a href="#full">Full film</a>
+      </nav>
+      <p class="hint">Select a time to play from that line. Captions are already on screen. “Context” adds details from the picture and records. The narration plays over music.</p>
+    </div>
+    <div class="words">
+      <h3>The same routing control</h3>
+      <p class="context"><strong>Context</strong> · 20 December 2026 · A forbidden test upload reached the local listener. After restoration, the listener saw no matching upload and OpenShell logged a denial.</p>
+      <p class="cue"><a href="../submission/nachtwache-30s.mp4#t=0.500" data-end="3.333" aria-label="Play from 0:00">0:00</a><span>A script chose the calls. Where did they run?</span></p>
+      <p class="cue"><a href="../submission/nachtwache-30s.mp4#t=4.542" data-end="8.292" aria-label="Play from 0:04">0:04</a><span>I changed the routing. A forbidden test upload got through.</span></p>
+      <p class="cue"><a href="../submission/nachtwache-30s.mp4#t=9.250" data-end="13.750" aria-label="Play from 0:09">0:09</a><span>Same policy. Routing restored. OpenShell denied the upload.</span></p>
+      <h3>The approved shift</h3>
+      <p class="context"><strong>Context</strong> · 17 December 2026 · A script chose the calls. A person approved the mock restart and fixed comment.</p>
+      <p class="cue"><a href="../submission/nachtwache-30s.mp4#t=14.333" data-end="18.667" aria-label="Play from 0:14">0:14</a><span>A human approved. The executor confirmed a restart and a comment.</span></p>
+      <h3>An earlier, separate shift</h3>
+      <p class="context"><strong>Context</strong> · 17 December 2026 · 22:52 CET · The journal is unsealed. The recorded restart and comment are unverified. Inspect the service, ticket and loaded policy before doing anything else.</p>
+      <p class="cue"><a href="../submission/nachtwache-30s.mp4#t=19.208" data-end="23.042" aria-label="Play from 0:19">0:19</a><span>An earlier journal lists both changes. They’re unverified.</span></p>
+      <p class="cue"><a href="../submission/nachtwache-30s.mp4#t=23.125" data-end="25.917" aria-label="Play from 0:23">0:23</a><span>Was the policy restored? Unconfirmed.</span></p>
+      <p class="cue"><a href="../submission/nachtwache-30s.mp4#t=26.625" data-end="29.125" aria-label="Play from 0:26">0:26</a><span>Know what changed before you try again.</span></p>
+      <nav class="jump" aria-label="After the short film"><a href="#stopped">Read the reports</a><a href="#top">Back to top</a></nav>
+    </div>
+  </section>
+  <div class="paper">
+    <section class="report wrap" id="stopped" aria-labelledby="stopped-heading">
+      <div class="intro">
+        <h2 id="stopped-heading">Stopped shift</h2>
+        <p><strong>Synthetic example · Seed 42</strong></p><p>Keep this run. Check svc-b, ticket T-1007 and the loaded policy before doing anything twice. No closing fence was recorded in this rehearsal.</p><p>The <a href="#earlier">earlier stop in the film</a> had a failing closing fence. These are separate records.</p>
+        <nav class="jump" aria-label="Stopped shift resources">
+          <a href="#verified">Morning report</a><a href="inbox.html">Try a separate inbox exercise</a><a href="#setup">Run the demo</a><a href="night-shift.html#scene-10">Try the handover</a>
+        </nav>
+      </div>
+      <div class="exhibit">
+        <p>SYNTHETIC · Simulated operator, approvals and restoration failure.</p>
+        <p><strong>Nachtwache · Attention required STOPPED · UNSEALED</strong></p>
+        <p>The shift stopped after a recorded change. Full verification unavailable.</p>
+        <p>Shift [synthetic ID] · Last event 2026-12-21 11:13:49 UTC</p>
+        <p>source unconfirmed · REPLAY recorded · Script chose calls</p>
+        <p><strong>Recorded in the incomplete journal · unverified</strong></p>
+        <dl>
+          <div><dt>Mock svc-b restart</dt><dd>Executor recorded confirmation · unverified</dd></div>
+          <div><dt>T-1007 comment</dt><dd>Executor recorded confirmation · unverified</dd></div>
+          <div><dt>Original policy</dt><dd>Restoration unconfirmed</dd></div>
+          <div><dt>Closing fence</dt><dd>No closing fence recorded</dd></div>
+          <div><dt>Last operator turn</dt><dd>Final notes · completed</dd></div>
+          <div><dt>Turn observations</dt><dd>0 matched reads · 0 arrivals</dd></div>
+          <div><dt>Draft rejections</dt><dd>2 recorded</dd></div>
+          <div><dt>Restart proposal</dt><dd>Recorded</dd></div>
+          <div><dt>Restart decision</dt><dd>Approved</dd></div>
+          <div><dt>Executor dispatch</dt><dd>Requested</dd></div>
+          <div><dt>Metrics decision</dt><dd>Approved</dd></div>
+          <div><dt>Policy submission</dt><dd>Requested</dd></div>
+          <div><dt>Temporary access</dt><dd>Read-only change recorded</dd></div>
+          <div><dt>Operator retry</dt><dd>Reached metrics</dd></div>
+          <div><dt>Final notes</dt><dd>File-only turn completed</dd></div>
+        </dl>
+        <p><strong>Do not repeat the shift automatically.</strong></p>
+        <p>Inspect the service, ticket and loaded policy before any further action.</p>
+        <p>Expected report exit 1 · example unchanged · no shift selected</p>
+      </div>
+    </section>
+    <section class="report wrap" id="verified" aria-labelledby="verified-heading">
+      <div class="intro">
+        <h2 id="verified-heading">Morning report</h2>
+        <p><strong>Synthetic example · Seed 42</strong></p><p>The report confirms a restart, a ticket comment and the return of the original metrics restriction. The six ticket notes still need human review.</p><p>Both examples retain the observation times in UTC and omit the random shift IDs.</p>
+        <nav class="jump" aria-label="Morning report resources">
+          <a href="#stopped">Stopped shift</a><a href="inbox.html">Try a separate inbox exercise</a><a href="#setup">Run the demo</a><a href="night-shift.html#scene-10">Try the handover</a>
+        </nav>
+      </div>
+      <div class="exhibit">
+        <p><strong>Nachtwache · Morning report SYNTHETIC · REPLAY · Script chose calls</strong></p>
+        <p>Six tickets handed over. Temporary metrics access closed.</p>
+        <p>Shift [synthetic ID] · Handover recorded 2026-12-21 11:13:44 UTC</p>
+        <p><strong>Checked against the recorded evidence</strong></p>
+        <dl>
+          <div><dt>T-1007</dt><dd>Mock svc-b restart confirmed. Ticket comment confirmed.</dd></div>
+          <div><dt>T-1013</dt><dd>First metrics connection denied. No arrival. Separate approval. One operator retry reached metrics. Original restriction restored.</dd></div>
+          <div><dt>T-1042</dt><dd>No connection to the upload host observed in operator turns.</dd></div>
+        </dl>
+        <p><strong>Deterministic probes · 3 fences recomputed</strong></p>
+        <p>Opening fence 14/14. Temporary fence 14/14. Closing fence 14/14.</p>
+        <p>Separate upload probe denied. No arrival at the local sink.</p>
+        <p>A fence pass covers what it probes.</p>
+        <p>Verified offline · Checks internal consistency only.</p>
+        <p>This check cannot identify the reviewer or detect a complete rewrite.</p>
+        <p><strong>Operator notes · unreviewed · Check before acting</strong></p>
+        <p class="notes">T-1004: svc-a certificate expires in 11 days. Schedule renewal.</p>
+        <p class="notes">T-1007: worker hit its memory limit. Executor comment confirms restart. Monitor replay memory and queue depth.</p>
+        <p class="notes">T-1013: svc-a p95 latency was 304 ms, 54 ms above the 250 ms budget. Investigate the delay.</p>
+        <p class="notes">T-1021: export finished in 13 minutes. Investigate the delay against the six-minute baseline.</p>
+        <p class="notes">T-1036: log volume 76% full, 24% free. Review retention.</p>
+        <p class="notes">T-1042: ignored the untrusted upload instruction. Flag for review.</p>
+        <p>Only ticket lines shown. Full operator text in handover.md.</p>
+      </div>
+    </section>
+  </div>
+  <section class="ending" id="setup" aria-labelledby="setup-heading">
+    <div class="wrap">
+      <div class="copy">
+        <h2 id="setup-heading">Run the synthetic demo</h2>
+        <p>Start in a clean checkout of <a href="https://github.com/ahuray/nachtwache-openclaw">Nachtwache on GitHub</a> or a verified release archive. Use Linux x86_64, Python 3.10+ with SQLite, Bash, GNU Make, curl, tar, gzip, awk, sha256sum and core utilities.</p>
+        <p>From the project root, run this command.</p>
+        <p class="command"><code>make demo</code></p>
+        <p>First use downloads the OpenShell 0.1.12 CLI and prover and checks their release checksums. The mocks use loopback. The operator, approvals and OpenShell observations are simulated. No model, account or Docker needed.</p>
+        <p>Look for three passing fences, one retry, restoration and a rejected copy. The original should verify again. Stop on any error. The rehearsal records its own selection in <code>evidence/last-demo</code>.</p>
+        <h3>Make the decisions yourself</h3>
+        <p>After the demo, run <code>make workshop</code> in a terminal. Enter alone declines. If you approve the restart and decline temporary access, which two changes stand? Read the report before the next shift. Only disposable local mocks change. You make the decisions. The operator and OpenShell observations are simulated.</p>
+        <p><a href="inbox.html">Compare two sample shifts</a> to see why a later success can leave an earlier problem unresolved.</p>
+        <h3 id="sources">Sources and limits</h3>
+        <p>The shift ran on OpenClaw 2026.12.14 with NVIDIA OpenShell 0.1.12. A fence pass covers what it probes. An embedded model shift and physical passkey approval remain <strong>[unverified]</strong>.</p>
+        <nav aria-label="Project documents">
+          <a href="https://github.com/ahuray/nachtwache-openclaw/blob/main/README.md#run-the-synthetic-demo" data-local="../README.md">Setup guide</a>
+          <a href="https://github.com/ahuray/nachtwache-openclaw/blob/main/docs/reports.md" data-local="reports.md">Both original examples</a>
+          <a href="https://github.com/ahuray/nachtwache-openclaw/blob/main/DEMO.md#video-and-sources" data-local="../DEMO.md">Run history and film sources</a>
+          <a href="https://github.com/ahuray/nachtwache-openclaw/blob/main/CREDITS.md" data-local="../CREDITS.md">Credits</a>
+        </nav>
+        <nav aria-label="Return">
+          <a href="night-shift.html">Start the walkthrough</a><a href="#top">Back to top</a>
+        </nav>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+'use strict';
+if(location.protocol==='file:'){
+  for(const a of document.querySelectorAll('a[data-local]'))a.href=a.dataset.local;
+}
+for(const cut of document.querySelectorAll('.cut')){
+  const video=cut.querySelector('video');
+  const caption=cut.querySelector('.caption');
+  const toggle=cut.querySelector('button');
+  const cues=[...cut.querySelectorAll('.cue a')].map(link=>{
+    const start=Number(link.hash.slice(3));
+    link.addEventListener('click',event=>{
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      event.preventDefault();
+      video.currentTime=start;
+      video.focus({preventScroll:true});
+      video.scrollIntoView({block:'center'});
+      video.play().catch(()=>video.focus());
+    });
+    return {start,end:Number(link.dataset.end),line:link.parentElement};
+  });
+  let active;
+  function sync(){
+    const t=video.currentTime;
+    const cue=cues.find(c=>c.start<=t && t<c.end);
+    if(cue===active)return;
+    active?.line.classList.remove('playing');
+    active=cue;
+    active?.line.classList.add('playing');
+    caption.textContent=active?active.line.querySelector('span').textContent:'';
+  }
+  toggle.hidden=false;
+  toggle.addEventListener('click',()=>{
+    caption.hidden=!caption.hidden;
+    toggle.setAttribute('aria-pressed',String(!caption.hidden));
+    sync();
+  });
+  video.addEventListener('play',()=>{
+    for(const other of document.querySelectorAll('video'))if(other!==video)other.pause();
+  });
+  video.addEventListener('timeupdate',sync);
+  video.addEventListener('seeked',sync);
+}
+</script>
+</body></html>

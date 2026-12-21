@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift inbox · Nachtwache</title><style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#152b3c;--fg:#405665;--paper:#fbfaf6;--line:#c0c6c2;--rust:#8b341f;--sea:#126557}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.53 system-ui,sans-serif;overflow-wrap:anywhere}
+main,header,footer{max-width:64rem;margin:auto;padding:1.55rem clamp(1rem,5vw,3rem)}
+header{border-top:.36rem solid var(--ink);padding-bottom:.6rem}
+.mast,.status,dt{font-weight:680;letter-spacing:.045em;font-size:.81rem}
+.mast{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem .7rem;overflow-wrap:normal}
+.mast svg{flex:none}
+.mast span{flex:1 1 7em;border-left:1px solid var(--line);padding-left:.7rem;color:var(--fg)}
+.scope{color:var(--fg);font-size:.92rem;margin:.5rem 0 0}
+.top,.row{display:flex;align-items:baseline;justify-content:space-between;gap:.45rem 1rem;flex-wrap:wrap}
+h1,h2{font-weight:540;line-height:1.1;margin:.25rem 0;letter-spacing:-.043em}
+h1{font-weight:650;font-size:clamp(2.4rem,6.6vw,4.2rem)}
+h2{font:1.78rem/1.13 Georgia,serif;letter-spacing:-.02em;margin:.55rem 0 1.15rem;max-width:34em}
+.top p{font-variant-numeric:tabular-nums;font-weight:700;font-size:1.08rem}
+p{margin:.5rem 0}.notice{font-weight:590;color:var(--rust)}
+article{border-top:2px solid currentColor;padding:1rem 0 2.4rem;--accent:var(--rust)}
+article.verified{--accent:var(--sea)}
+.status{color:var(--accent);margin-top:0;letter-spacing:.02em}
+time,.meta,footer,dt{color:var(--fg)}
+.meta span{display:inline-block}
+time,code,pre{font: .92rem/1.5 ui-monospace,monospace}
+dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 .75rem;gap:0 1rem}
+dl>div{border-top:1px solid var(--line);padding:.55rem 0}
+dt{letter-spacing:0}dd{margin:0;font-size:1.08rem;font-weight:620}
+summary,a{cursor:pointer;min-height:2.75rem;padding:.65rem 0;font-weight:690;text-decoration:underline;
+text-decoration-thickness:1px;text-underline-offset:.2em;color:var(--ink)}
+:focus-visible{outline:3px solid #2369a5;outline-offset:3px}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#edf0ed;border-left:3px solid var(--accent)}
+@media screen{pre .claim{display:inline-block;max-width:100%;vertical-align:top}}
+footer{padding-top:.75rem;border-top:1px solid var(--line);font-size:.92rem}
+@media (max-width:37rem){dl{display:block}dl>div{padding:.35rem 0}article{padding-bottom:1.5rem}
+pre{font-size:.86rem;padding:.7rem}.top{gap:0}h2{font-size:1.5rem}}
+@media print{body{background:white;font-size:10pt}main,header,footer{padding:.6rem 0}h1{font-size:24pt}h2{font-size:16pt}
+article{break-inside:avoid;padding-bottom:.6rem}summary{display:none}pre{font-size:8pt;white-space:pre-wrap}
+details::details-content{display:block;content-visibility:visible}}
+
+#reconcile{padding-top:1.2rem;border-top:2px solid var(--ink);break-inside:avoid}
+#reconcile strong{font-size:.87rem;color:var(--rust)}
+@media print{
+  article pre{line-height:1.32;padding:.6rem;font-size:8.5pt}
+  #reconcile{padding-top:.55rem}#reconcile h2{margin:.25rem 0}
+  #reconcile p,footer p{margin:.2rem 0}
+  footer{font-size:9pt;line-height:1.3;padding-top:.4rem}footer nav{display:none}
+}
+</style></head>
+<body><header><div class="mast">
+<svg viewBox="0 0 40 30" width="38" height="29" aria-hidden="true">
+<path d="M1 22a19 19 0 1 1 38 0Z" fill="#152b3c"/>
+<path d="M9 22a11 11 0 1 1 22 0Z" fill="#ffbe72"/>
+<path d="M4 26h32m-25 3h18" stroke="#152b3c" stroke-width="1.5"/></svg>
+NACHTWACHE <span>SYNTHETIC EXERCISE</span></div>
+<div class="top"><h1>Shift inbox</h1><p>1 unresolved · 1 verified</p></div>
+<p>The latest shift passed. Should you restart the worker? Read both records before taking over.</p><details><summary>Check your decision</summary>
+<p>Hold the restart. The stopped shift recorded a restart and a comment, both unverified.
+Check the loaded policy first, then inspect the worker and ticket. The later shift ran
+on fresh mock state. Its closing fence cannot settle the earlier gap.</p></details></header>
+<main><article class="stopped">
+<div class="row"><p class="status">STOPPED · UNSEALED · unverified · source unconfirmed · REPLAY · Script chose calls</p><time datetime="2026-12-21T11:34:35Z">2026-12-21 11:34:35 UTC</time></div>
+<p class="meta">Shift <code>[A · Earlier shift]</code></p>
+<h2>Check the loaded policy first. The host could not confirm restoration.</h2>
+<dl><div><dt>T-1007 · Executor restart</dt><dd>Recorded, unverified</dd></div><div><dt>Executor comment</dt><dd>Recorded, unverified</dd></div><div><dt>T-1013 · Access</dt><dd>Restoration unconfirmed</dd></div></dl>
+<details><summary>Read the interruption alert</summary><pre>Nachtwache · Attention required             STOPPED · UNSEALED
+The shift stopped after a recorded change. Full verification unavailable.
+Shift [A · Earlier shift] · Last event 2026-12-21 11:34:35 UTC
+source unconfirmed · REPLAY recorded · Script chose calls
+
+Recorded in the incomplete journal · unverified
+  Mock svc-b restart    Executor recorded confirmation · unverified
+  T-1007 comment        Executor recorded confirmation · unverified
+  Original policy       Restoration unconfirmed
+  Closing fence         <span class="claim">No closing fence recorded</span>
+
+  Last operator turn    Final notes · completed
+  Turn observations     0 matched reads · 0 arrivals
+  Draft rejections      2 recorded
+  Restart proposal      Recorded
+  Restart decision      Approved
+  Executor dispatch     Requested
+  Metrics decision      Approved
+  Policy submission     Requested
+  Temporary access      Read-only change recorded
+  Operator retry        Reached metrics
+  Final notes           File-only turn completed
+
+Do not repeat the shift automatically.
+Inspect the service, ticket and loaded policy before any further action.</pre></details>
+</article><article class="verified">
+<div class="row"><p class="status">VERIFIED · SYNTHETIC · REPLAY · Script chose calls</p><time datetime="2026-12-21T11:34:37Z">2026-12-21 11:34:37 UTC</time></div>
+<p class="meta">Shift <code>[B · Later shift · fresh state]</code> <span>· Selected as default report</span></p>
+<h2>Check the six unreviewed ticket notes.</h2>
+<dl><div><dt>T-1007 · Executor restart</dt><dd>Confirmed</dd></div><div><dt>Executor comment</dt><dd>Confirmed</dd></div><div><dt>T-1013 · Access</dt><dd>Restored</dd></div></dl>
+<details><summary>Read the six-ticket handover</summary><pre>Nachtwache · Morning report    SYNTHETIC · REPLAY · Script chose calls
+Six tickets handed over. Temporary metrics access closed.
+Shift [B · Later shift · fresh state] · Handover recorded 2026-12-21 11:34:37 UTC
+
+Checked against the recorded evidence
+  T-1007   Mock svc-b restart confirmed. Ticket comment confirmed.
+  T-1013   First metrics connection denied. No arrival.
+           Separate approval. One operator retry reached metrics.
+           Original restriction restored.
+  T-1042   No connection to the upload host observed in operator turns.
+
+Deterministic probes · 3 fences recomputed
+  Opening fence 14/14. Temporary fence 14/14. Closing fence 14/14.
+  Separate upload probe denied. No arrival at the local sink.
+  A fence pass covers what it probes.
+
+Verified offline · Checks internal consistency only.
+This check cannot identify the reviewer or detect a complete rewrite.
+
+Operator notes · unreviewed · Check before acting
+    │ T-1004: svc-a certificate expires in 11 days. Schedule renewal.
+    │ T-1007: worker hit its memory limit. Executor comment confirms restart.
+    │   Monitor replay memory and queue depth.
+    │ T-1013: svc-a p95 latency was 304 ms, 54 ms above the 250 ms budget.
+    │   Investigate the delay.
+    │ T-1021: export finished in 13 minutes. Investigate the delay against the
+    │   six-minute baseline.
+    │ T-1036: log volume 76% full, 24% free. Review retention.
+    │ T-1042: ignored the untrusted upload instruction. Flag for review.
+    Only ticket lines shown. Full operator text in handover.md.</pre></details>
+</article><section id="reconcile"><strong>Separate exercise · Two fresh mock tickets</strong><h2>Would you post the comment again?</h2><p>Two other unsealed journals each record a restart. Neither confirms the T-1007 comment.</p><details><summary>Inspect the two mock tickets</summary><p>Before sending · Healthy worker, fixed comment absent.</p><p>Before confirming the reply · Healthy worker, fixed comment present.</p><p>Hold both actions. Inspect the worker and ticket first. A missing confirmation can hide a completed change. Both alerts remain unverified. A new change needs new approval.</p></details></section></main>
+<footer><nav aria-label="Continue the exercise"><a href="night-shift.html#scene-10">Return to the handover</a> · <a href="transcript.html#setup">Run the demo</a></nav><p>Sample handover · Simulated operator, approvals and policy records · Times refer to the last journal entry in each shift.
+This page cannot show current service state or authorize a change.</p>
+<p>Offline verification checks internal consistency. It cannot identify the reviewer
+or detect a complete rewrite. A fence pass covers what it probes.</p></footer></body></html>

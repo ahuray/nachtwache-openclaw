@@ -1,7 +1,5 @@
 """One host-managed metrics exception, scoped to a verified shift and retry."""
 import json
-import signal
-from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -14,6 +12,7 @@ from fence.runtime import RUN, FenceError, sandbox_name, shell
 
 from . import approval
 from .drafts import pending
+from .interrupts import defer_interrupts
 
 
 def _inbox(name):
@@ -47,17 +46,6 @@ def _owned(name):
 
 def _submit(name, path):
     shell("policy", "set", name, "--policy", str(path), "--wait", "--timeout", "30")
-
-
-@contextmanager
-def _defer_interrupts():
-    # Do not abandon an in-flight submission or interrupt its cleanup. On
-    # Linux subprocesses inherit the mask. All CLI operations have timeouts.
-    previous = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGINT, signal.SIGHUP, signal.SIGTERM})
-    try:
-        yield
-    finally:
-        signal.pthread_sigmask(signal.SIG_SETMASK, previous)
 
 
 def _restore(shift, name, base, before):
@@ -97,17 +85,15 @@ def review(shift, denial, outcome):
     shift.save("metrics-candidate.json", json.loads(text))
     shift.record("policy_candidate", candidate=proposal, prover=proof, base_version=number)
     ledger = shift.private / "approvals"
-    try:
-        grant = approval.approve_policy(proposal, ledger, mode=shift.mode)
-    except approval.Declined:
-        shift.record("policy_decision", decision="declined", subject=proposal["subject"])
+    grant = shift.decide("policy", proposal["subject"],
+                         lambda: approval.approve_policy(proposal, ledger, mode=shift.mode))
+    if grant is None:
         shift.recheck()
         _owned(name)
         revision.loaded(name, metrics=False, version=number)
         shift.say("Metrics policy declined · access remains closed")
         return False
 
-    shift.record("policy_decision", decision="approved", approval=grant)
     with TemporaryDirectory(dir=shift.private) as root:
         base = Path(root) / "base.yaml"
         base.write_text(json.dumps(reviewed_policy(POLICY)), encoding="utf-8")
@@ -117,7 +103,11 @@ def review(shift, denial, outcome):
         _owned(name)
         revision.loaded(name, metrics=False, version=number)
         require(not _inbox(name), "new draft during review")
-        spent = approval.consume_policy(grant, proposal, ledger)
+        try:
+            spent = approval.consume_policy(grant, proposal, ledger)
+        except approval.Expired as exc:
+            shift.record("blocked", scope="policy", reason=exc.reason)
+            raise
         change = {
             "candidate": proposal,
             "approval": grant,
@@ -128,7 +118,7 @@ def review(shift, denial, outcome):
         }
         shift.record("policy_requested", revision=change)
         try:
-            with _defer_interrupts():
+            with defer_interrupts():
                 _submit(name, path)
             # effective() checks the full policy, loaded history and hash before
             # any post-change probes. The report is recomputed again for the diff.
@@ -140,7 +130,7 @@ def review(shift, denial, outcome):
             shift.report = after
             shift.retry(outcome)
         finally:
-            with _defer_interrupts():
+            with defer_interrupts():
                 try:
                     _restore(shift, name, base, before)
                 except (*ERRORS, KeyboardInterrupt) as exc:

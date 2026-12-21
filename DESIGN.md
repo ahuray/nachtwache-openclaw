@@ -274,11 +274,13 @@ Anyone controlling all inputs can fabricate a consistent pack. The
 synthetic rehearsal models both OpenShell formats from fixtures. Only a
 live collection can compare actual supervisor and CLI records.
 
-### D11a. Select the most recent start, including a failure
+### D11a. Protect the selected shift, including a failure
 
 A successful handover from last night could conceal a failed attempt
-this morning. The report follows the last started shift and checks
-the pointer again before printing. Explicit selection remains possible
+this morning. Every live shift selects itself at startup. A rehearsal
+can take over only an empty checkout or a verified synthetic selection.
+The report rechecks the pointer before printing. The inbox also surfaces
+unresolved work from earlier runs. Explicit selection remains possible
 for historical review. A failed manifest check stops here. Only a
 directory without a manifest can produce the unsealed alert.
 
@@ -296,17 +298,23 @@ file, checks the [action policy](POLICY.md#actions) and only offers the
 seeded `svc-b` incident for review. Approval by typed hash prefix expires in
 five minutes. After rechecking the file and the incident, the executor
 atomically spends the approval before making an authenticated restart and
-adding the fixed ticket comment. Failure stops dispatch. Unknown effects
-require investigation and never trigger an automatic retry.
+adding the fixed ticket comment. The host persists the restart confirmation
+before the comment request. If the shift stops between requests, the person
+taking over can see that the restart was recorded and the comment needs
+checking. Unknown effects require investigation and never trigger an
+automatic retry.
 
 The operator keeps the sandboxed tool set (D6). It reads T-1007 again
 after the decision. A decline leaves the service and ticket unchanged.
 All three live packs record a typed-prefix grant, a restart and one
 ticket comment. Only the host executor checked the authenticated replies.
 One stopped shift recorded a decline and another recorded an expiry or
-clock error. Neither window contained an admin POST. An empty response
-and an incorrect prefix yield the same recorded decline, so the exact
-input is **[unverified]**. Offline tests exercise both inputs and expiry.
+clock error. Neither window contained an admin POST. At the time, both an
+empty response and an incorrect prefix produced the same decline. The exact
+input is **[unverified]**. In the current runner, only the eight lowercase
+hexadecimal characters followed by Enter approve the displayed hash.
+Enter alone declines. Invalid input and end of input stop the shift without
+issuing a grant. Offline tests cover all these paths and expiry.
 
 ### D12a. Attribute the denial to a dedicated operator turn
 

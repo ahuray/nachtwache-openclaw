@@ -70,24 +70,45 @@ def demo(directory):
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__, allow_abbrev=False,
-        epilog="report reads the last started shift unless --pack is given. "
-               "It returns 0 for a verified handover, 1 for an unsealed alert and 2 for unavailable evidence.",
+        epilog="report reads the selected shift unless --pack is given. inbox reads the checkout. "
+               "They return 0 for verified handovers, 1 for unsealed alerts and 2 for unavailable evidence.",
     )
-    parser.add_argument("command", choices=("pack", "verify", "tamper", "demo", "report"))
+    parser.add_argument("command", choices=("pack", "verify", "tamper", "demo", "report", "inbox"))
     parser.add_argument("--pack", help="existing evidence directory for verify, tamper or report")
+    parser.add_argument("--root", type=Path, help="inbox evidence root, defaults to this checkout's evidence/")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", dest="view", action="store_const", const="json", help="inbox metadata only")
+    output.add_argument("--html", dest="view", action="store_const", const="html", help="printable local inbox")
     args = parser.parse_args()
+    if args.command != "inbox" and (args.root is not None or args.view):
+        parser.error("--root, --json and --html require inbox")
+    if args.command == "inbox" and args.pack is not None:
+        parser.error("inbox checks a whole checkout. Use --root to specify an evidence directory")
     os.umask(0o077)
     root = POLICY.parent / "evidence"
     try:
+        if args.command == "inbox":
+            from .inbox import render
+            status, text = render(args.root or root, args.view or "text")
+            print(text)
+            return status
         if args.command in ("pack", "demo"):
             require(args.pack is None, "pack and demo always create a new synthetic shift")
             from tests.rehearsal import generate
             print("SYNTHETIC REPLAY · simulated agent, approvals and OpenShell records · real loopback mocks "
                   "and offline prover", flush=True)
-            directory = generate(root)
+            directory = generate(root, on_start=publish.select_rehearsal)
             print(f"Pack · evidence/{directory.name}", flush=True)
+            try:
+                selected = publish.latest(root) == directory
+            except ERRORS:
+                selected = False
+            if not selected:
+                print("Default selection protected. Inspect existing evidence before acting.")
             if args.command == "demo":
                 demo(directory)
+            print("Read this rehearsal's morning report")
+            print(f"python3 -m pack report --pack evidence/{directory.name}")
             return 0
         directory = Path(args.pack) if args.pack is not None else publish.latest(root)
         if args.command == "report":
