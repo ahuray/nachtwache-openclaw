@@ -156,4 +156,4 @@ async function run(args) {
   }
 }
 
-if (import.meta.main) process.exitCode = await run(process.argv.slice(2));
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(new URL(import.meta.url))) process.exitCode = await run(process.argv.slice(2));

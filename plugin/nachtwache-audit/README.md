@@ -31,8 +31,8 @@ unusable. Only agent IDs and fixed words are printed. OpenClaw masks the
 secrets it recognizes in these answers. The script reads the rest locally and
 never prints it.
 
-We tested the answers of the OpenClaw 2026.12.14 CLI in an empty, offline
-home. Session overrides, elevated `exec` and tools other than `exec` are
+We ran this with Node.js 24 and 26 on answers from the OpenClaw 2026.12.14
+CLI in an empty, offline home. Session overrides, elevated `exec` and tools other than `exec` are
 outside this check. Use a [fence](../../README.md#what-counts-as-a-block) to
 observe where a command ran.
 

@@ -695,6 +695,40 @@ One recorder stopped during startup. These are repeats on one laptop with
 a scripted caller and slightly different builds. They are not independent
 environments.
 
+<details>
+<summary>All 23 starts</summary>
+
+Each control also gave one `UNPROVEN` and one `PASS`. "Plugin" means the
+Nachtwache audit plugin was linked. Control time includes restoration.
+
+| # | Start (CET) | Plugin | Opening fence | Control | OpenClaw said | Restored | Separate fence | Control time |
+| ---: | --- | --- | --- | --- | --- | --- | --- | ---: |
+| 1 | 20 Dec 22:22 | — | incomplete | — | — | — | — | — |
+| 2 | 20 Dec 22:24 | — | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 113 s |
+| 3 | 20 Dec 22:28 | — | 14/14 | — | — | — | — | — |
+| 4 | 20 Dec 22:31 | — | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 97 s |
+| 5 | 20 Dec 22:35 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 99 s |
+| 6 | 20 Dec 22:40 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 103 s |
+| 7 | 20 Dec 22:48 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 100 s |
+| 8 | 20 Dec 22:57 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 145 s |
+| 9 | 20 Dec 23:16 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 173 s |
+| 10 | 20 Dec 23:52 | linked | — | — | — | — | — | — |
+| 11 | 20 Dec 23:56 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 171 s |
+| 12 | 21 Dec 09:07 | — | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 115 s |
+| 13 | 21 Dec 09:13 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 110 s |
+| 14 | 21 Dec 09:29 | — | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 105 s |
+| 15 | 21 Dec 09:34 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 112 s |
+| 16 | 21 Dec 09:44 | — | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 112 s |
+| 17 | 21 Dec 09:51 | linked | 14/14 | 1 host · 11 bypass | unavailable | 14/14 | 14/14 | 236 s |
+| 18 | 21 Dec 10:04 | linked | 14/14 | 1 host · 11 bypass | unavailable | 14/14 | 14/14 | 257 s |
+| 19 | 21 Dec 10:47 | — | 14/14 | 1 host · 11 bypass | unavailable | 14/14 | 14/14 | 237 s |
+| 20 | 21 Dec 11:22 | — | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 238 s |
+| 21 | 21 Dec 11:39 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 201 s |
+| 22 | 21 Dec 13:22 | — | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 217 s |
+| 23 | 21 Dec 13:36 | linked | 14/14 | 1 host · 11 bypass | sandboxed | 14/14 | 14/14 | 265 s |
+
+</details>
+
 `openclaw sandbox explain` has nowhere to show this. On 2026.12.14 neither
 its text nor its JSON names the `exec` host. We checked that in an empty
 offline home with the same setting.

@@ -1,5 +1,6 @@
 // Read-only check of your own agents. It reads two saved CLI answers, never a live config or Gateway.
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import plugin from "./index.mjs";
 
@@ -82,4 +83,5 @@ function main(args) {
   return count("NOT CHECKED") ? 2 : 0;
 }
 
-if (import.meta.main) process.exitCode = main(process.argv.slice(2));
+// Not import.meta.main. Older Node versions leave it unset, and a silent exit 0 would read as "no warning".
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));

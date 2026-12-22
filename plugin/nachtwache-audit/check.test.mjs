@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -52,6 +52,23 @@ test("names each affected agent and keeps every unsupported setup explicit", () 
     /^8 agents read · 2 with a warning · 5 not checked$/m,
     /Settings cannot show where a command ran/,
   ]) assert.match(run.stdout, line);
+});
+
+test("always reports, also through a link, and never relies on a newer Node feature", () => {
+  const directory = mkdtempSync(join(tmpdir(), "nachtwache-check-"));
+  try {
+    const link = join(directory, "check.mjs");
+    symlinkSync(script, link);
+    for (const path of [script, link]) {
+      const run = spawnSync(process.execPath, [path], { encoding: "utf8", env: {} });
+      assert.equal(run.status, 2);
+      assert.match(run.stderr, /^Check unavailable\. Usage/);
+    }
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
+  const code = readFileSync(script, "utf8").replace(/^\/\/.*$/gm, "");
+  assert.doesNotMatch(code, /import\.meta\.(main|dirname|filename)/);
 });
 
 test("clears only when every agent is in scope", () => {

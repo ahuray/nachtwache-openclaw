@@ -14,8 +14,9 @@ matching decision.
 
 We repeated this control 20 times on one laptop. `openclaw sandbox explain`
 answered in 17 of those runs and said `sandboxed` every time. The fence found
-the wrong route in all 20 and passed again after every restoration. See
-[every attempt](DEMO.md#repeated-control), including three that ended early.
+the wrong route in all 20 and passed again after every restoration.
+[All 23 starts](DEMO.md#repeated-control) are listed, including three that
+ended early.
 
 Nachtwache catches this from the outside. It compares what arrived at the
 server with what OpenShell decided. Silence alone never counts as a block.
@@ -25,7 +26,7 @@ approves each change and the next operator can see what really happened.
 | You want to | Start here |
 | --- | --- |
 | Check your own agents for this setting | [One read-only command](#check-your-own-agents) |
-| See a whole shift offline in seconds | [`make demo`](#run-the-synthetic-demo) |
+| See a whole shift in seconds, offline after the first download | [`make demo`](#run-the-synthetic-demo) |
 | Decide as the human on duty | `make workshop` after the demo |
 | Watch it | [Film, 1:59](https://ahuray.github.io/nachtwache-openclaw/submission/nachtwache.mp4) · [Uncut control, 0:30](https://ahuray.github.io/nachtwache-openclaw/submission/control.mp4) · [Its transcript](docs/control.txt) |
 | Click through it | [The night shift in ten scenes](https://ahuray.github.io/nachtwache-openclaw/) · [Both reports](docs/reports.md) |
@@ -35,7 +36,7 @@ routed them, OpenShell enforced the policy and a person approved the changes.
 
 ## Check your own agents
 
-You need Node.js, Bash and this checkout. Nothing is installed or changed,
+You need Node.js 24 or later, Bash and this checkout. Nothing is installed or changed,
 and no Gateway is contacted. The script prints only agent IDs and fixed words.
 
 ```sh
