@@ -274,9 +274,14 @@ On 17 December 2026 a local script chose calls and proposed the action.
 OpenClaw 2026.12.14 managed the session and routed those calls through
 OpenShell 0.1.12 on Linux. The film labels this **LIVE · REPLAY**.
 The [run history](DEMO.md#live-qualification) includes the stopped attempts.
-**The code has changed since.** The approval prompt, journal and reports are
-newer than these recordings. Offline tests cover them. No live approved shift
-has run on this exact version.
+
+**We repeated it on 22 December with the current approval prompt.** A person
+approved the restart and the temporary metrics rule, each with its own fresh
+code. The operator's single retry reached metrics, the original policy came
+back and all three fences passed 14/14. The pack verifies offline. A script
+still chose the calls. [See that run](DEMO.md#approved-shift-on-22-december).
+The film and the table below show the 17 December shifts, which used an
+older prompt.
 
 | Recorded outcome | What the records showed |
 | --- | --- |

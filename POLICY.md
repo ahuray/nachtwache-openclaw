@@ -116,9 +116,9 @@ file here with OpenShell 0.1.12 offline lint and the prover. Python checks
 also pin the expected catalog, filesystem, process, Landlock, binary, tools
 and probe matrix so editing the boundary and expectations together fails.
 The recorded standalone fence passed all 14 rows on the four-port base.
-In all three completed shifts the initial operator metrics connection
+In all four completed shifts the initial operator metrics connection
 was denied with zero arrivals. That transport denial cannot establish an
-HTTP method or path. Each approved shift recorded an allowed metrics GET
+HTTP method or path. Each approved policy change recorded an allowed metrics GET
 and matching arrival on retry, then a passing closing fence on the base.
 
 These are historical observations from the original spike. The current
@@ -156,7 +156,7 @@ Notes:
 
 The original spike exercised the operator settings on OpenClaw 2026.12.14.
 The excerpt below follows `recipe/up.sh`. Offline tests cover the profile
-checks with synthetic configurations. Each fence in the three completed
+checks with synthetic configurations. Each fence in the four completed
 live packs recorded exactly the seven expected tools. This checks
 what OpenClaw offered the scripted model. Each network probe separately
 requires evidence from the request log and OpenShell decisions.
@@ -334,7 +334,7 @@ it.
    confirm gateway precedence. The recipe requests the explicit setting and
    checks the global readback. The evaluator requires both global and effective
    values to be manual with global scope before and after the run. Local
-   CLI help confirmed the flags. All three live packs include matching
+   CLI help confirmed the flags. All four live packs include matching
    global and effective readbacks for each fence.
 2. **Catalog gate.** After a successful restart and an independently
    observed operator denial, `make policy-change` lists pending rules for
@@ -462,7 +462,7 @@ confirmed effect by itself. A missing receipt leaves the outcome unknown
 unless the journal records the result or a specific pre-dispatch stop.
 These unsealed observations cannot pass pack verification.
 
-All three live packs show the two mock POSTs in order. Shutdown
+All four live packs show the two mock POSTs in order. Shutdown
 retains the dedicated profile, downloads, images, logs and evidence.
 Two unfinished shifts had already recorded both confirmed effects.
 Check the journal, mock state and request log before any retry.

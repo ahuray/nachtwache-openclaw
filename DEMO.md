@@ -1026,6 +1026,40 @@ The [offline gate](CLAUDE-TEST.md) also passed on a clean export of
 and the fresh-pack verification and tamper checks. The negative control
 was synthetic. Those checks started no live probes.
 
+#### Approved shift on 22 December
+
+Commit `70f9cf3` ran one `make policy-change` shift in a new checkout and
+an empty OpenClaw home on the same laptop. It was the first live shift with
+a [fresh approval code](DESIGN.md#d12-the-agent-proposes-a-separate-executor-acts)
+at every prompt. A script chose the operator's calls and no model was used.
+
+| Step | What the records show |
+| --- | --- |
+| Opening fence | 14/14 |
+| T-1007 | Approved with its own code. One restart, then one fixed comment. |
+| First metrics connection | Denied by OpenShell. No arrival. |
+| OpenShell drafts | Five rejected, four outside scope and one too broad |
+| T-1013 | Approved with a different code. Only `read-metrics` changed from deny to allow. |
+| Fence with the temporary rule | 14/14 |
+| One operator retry | Allowed. One arrival. |
+| Closing fence | Original policy hash restored, 14/14 |
+
+The handover was recorded five minutes after the opening fence. While the
+stack was still up, `make check-state` reported a healthy worker, one more
+restart than the seeded count, the fixed comment and the base policy.
+`make verify` passed and `make tamper` exited 2. We also changed one byte
+in each of the 17 pack files, one copy at a time. Verification rejected
+every copy.
+
+`make break` then ran on the same stack. With the command on the host it
+found one `ON HOST`, 11 `BYPASS`, one `UNPROVEN` and one `PASS`. After
+restoration the fence held 14/14. The deep audit was unavailable, as in the
+earlier controls. This control is not part of the [23 starts](#repeated-control).
+`make down` left no containers and freed every port.
+
+The pack is private like the others, so you cannot recompute this run from
+the repository. It cannot establish who typed the approvals.
+
 ### The shift
 
 Use a fresh stack for the seeded incident. Follow [live prerequisites](#live-prerequisites),

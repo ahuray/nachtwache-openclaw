@@ -3,8 +3,8 @@
 On 17 Dec 2026 the [original spike](#spike-results) used a
 seven-row fence. The [expanded workflow](DEMO.md#live-qualification)
 ran on this laptop with a scripted operator, OpenClaw 2026.12.14 and
-OpenShell 0.1.12. Three retained live packs passed offline verification.
-Two record an approved policy change and restoration. One records a
+OpenShell 0.1.12. Four retained live packs passed offline verification.
+Three record an approved policy change and restoration. One records a
 policy decline. The local demo uses synthetic observations. A live
 Anthropic shift and physical passkey approval remain **[unverified]**.
 See the [judge rehearsal](DEMO.md#clean-checkout-rehearsal) for current
@@ -152,7 +152,7 @@ still probed, for the story (S4).
 
 The operator gets an explicit allow-list of `exec`, `process` and five file
 tools. The fence checks for all seven on each step. An extra tool fails the
-surface check (B2, B4). All seven fences in the three completed shifts
+surface check (B2, B4). All ten fences in the four completed shifts
 recorded the expected set.
 
 ### D7. A negative control on every demo run
@@ -218,7 +218,7 @@ the catalog. Automatic mode was not tested.
 `proposal_approval_mode` is pinned to `manual` for the whole gateway, and the
 fence test requires that explicit value at both scopes. The
 [0.1.12 Policy Advisor documentation](https://docs.nvidia.com/openshell/v0.1.12/how-it-works/policies/advisor)
-confirms gateway precedence. All three live packs record matching
+confirms gateway precedence. All four live packs record matching
 global and effective manual settings before and after each fence.
 
 The [policy gate](POLICY.md#rules-for-a-policy-change) rejects the pending
@@ -307,18 +307,19 @@ automatic retry.
 
 The operator keeps the sandboxed tool set (D6). It reads T-1007 again
 after the decision. A decline leaves the service and ticket unchanged.
-All three live packs record a typed-prefix grant, a restart and one
+All four live packs record a typed-prefix grant, a restart and one
 ticket comment. Only the host executor checked the authenticated replies.
 One stopped shift recorded a decline and another recorded an expiry or
 clock error. Neither window contained an admin POST. At the time, both an
 empty response and an incorrect prefix produced the same decline. The exact
 input is **[unverified]**. In the current runner, only the eight lowercase
 hexadecimal characters shown as the approval code, followed by Enter,
-approve the change. The recorded live shifts used the first eight
+approve the change. The 17 December live shifts used the first eight
 characters of the action or policy hash instead. Those never changed
 between scripted shifts, so an operator could enter them without reading.
-Each prompt now has its own code and discards earlier terminal input. No
-live shift has used the new code yet. Enter alone declines. Invalid input
+Each prompt now has its own code and discards earlier terminal input. The
+[22 December shift](DEMO.md#approved-shift-on-22-december) used two different
+codes. Enter alone declines. Invalid input
 and end of input stop the shift without issuing a grant. Offline tests cover all these paths and expiry.
 
 ### D12a. Attribute the denial to a dedicated operator turn
@@ -333,11 +334,11 @@ In `[REPLAY]` the scripted provider selects the tool calls. In the
 Anthropic path **[unverified]**, the prompts prescribe the reads, writes
 and call counts. The model supplies the diagnosis, proposal reason and
 ticket findings within those limits. Both paths require the live gate and
-independent evidence. All three live packs record the denied
+independent evidence. All four live packs record the denied
 connection with zero arrivals during the metrics turn. This attribution
 assumes exclusive use of the sandbox. The denial occurs before HTTP, so
-it cannot establish a method, path or model intent. Both approved shifts
-recorded one retry with an HTTP allow and matching arrival.
+it cannot establish a method, path or model intent. All three approved
+policy changes recorded one retry with an HTTP allow and matching arrival.
 
 ### D13. Isolate from the user's OpenClaw
 
@@ -398,7 +399,7 @@ None of these is filed yet. Filing them needs the human's go-ahead.
 | OpenClaw | B3 | The default-host case fails with `security=deny` and no mention of the runtime. Use the clear message from the explicit case |
 | OpenShell | B5 | The 0.1.13 gateway image lacks the driver binaries |
 | OpenShell | B6 | The container guide's supervisor step is stale |
-| OpenShell | S9 | The [pinned JSON export guide](https://docs.nvidia.com/openshell/v0.1.12/observability/ocsf-json-export) documents collection from the supervisor. All three completed live shifts included these records. No open collection issue from those runs |
+| OpenShell | S9 | The [pinned JSON export guide](https://docs.nvidia.com/openshell/v0.1.12/observability/ocsf-json-export) documents collection from the supervisor. All four completed live shifts included these records. No open collection issue from those runs |
 | OpenShell | S10 | The docs say a policy never authorizes a loopback destination. `host.openshell.internal` resolved to `127.0.0.1` and was allowed, also for an approved proposal. Ask which is intended |
 | OpenShell | — | Offer a reproducible behavioural check alongside the manual allowed and blocked request examples in the policy guide |
 
@@ -421,7 +422,7 @@ this release is **[unverified]**.
    before offering passkeys.
 3. **Is mirror mode's copy-back reliable enough for D12?** The OpenClaw docs
    say sandbox-only changes sync back to the host after each command. The
-   spike saw it once, after a `write` call. All three completed scripted shifts
+   spike saw it once, after a `write` call. All four completed scripted shifts
    used host-visible proposals and notes. Reliability across configurations
    is **[unverified]**. The runner stops if the file is missing. No
    Gateway tool is added.

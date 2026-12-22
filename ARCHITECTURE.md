@@ -1,7 +1,7 @@
 # Architecture
 
-The [live results](DEMO.md#live-qualification) include three completed
-shifts recorded on 17 Dec 2026. All three packs record `live`
+The [live results](DEMO.md#live-qualification) include four completed
+shifts, three from 17 Dec and one from 22 Dec 2026. All four packs record `live`
 as the source of the observations and `REPLAY` as the operator mode.
 OpenClaw and OpenShell ran with a scripted model. In the separate
 `make demo` rehearsal, fixtures simulate the agent, approvals and OpenShell
@@ -29,7 +29,7 @@ the complete sequence and its alternatives.
 | **Approval step** | Host, interactive terminal | Validates the proposal and records the decision | `shift/approval.py`, typed-prefix grants recorded live. Passkey capability check only |
 | **Metrics review** | Host, under the shift lock | Rejects drafts, submits the approved read-only replacement, verifies the diff and restores the base | `shift/review.py` and `fence/revision.py`, approval and decline recorded live |
 | **Executor** | Host, outside the operator workspace | Spends one approval and authenticates a mock restart and ticket comment | `shift/executor.py` and `mock/admin.py`, tested on loopback |
-| **Evidence pack** | Host, a directory | Scoped logs, fence reports, policy revisions and a manifest of payload hashes | `pack/`, all three live packs verified offline with supervisor records |
+| **Evidence pack** | Host, a directory | Scoped logs, fence reports, policy revisions and a manifest of payload hashes | `pack/`, all four live packs verified offline with supervisor records |
 | **Read-only report** | Host, offline CLI | Shows either verified outcomes and untrusted notes, or an unverified journal alert | [Both views](docs/reports.md) read with `make report` |
 
 The OpenClaw plugin `@openclaw/openshell-sandbox` connects the two systems.
@@ -510,7 +510,7 @@ The time must be inside the request controls and within one second of
 the corresponding CLI decision. A DNS refusal can accompany a connection
 denial but cannot establish it alone. A truncated supervisor log, unknown
 format, missing record or conflict stops publication. Delivery is best effort.
-This cannot detect all omissions. All three retained live packs passed the
+This cannot detect all omissions. All four retained live packs passed the
 field, ordering and time checks. The recorded 0.1.12 HTTP decisions use
 activity 99 (`Other`) with the method in `http_request.http_method`.
 The synthetic harness derives its JSON counterparts from fixture lines.
