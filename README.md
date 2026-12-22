@@ -1,43 +1,79 @@
-[![Nachtwache. Did the sandbox block it? OpenClaw and NVIDIA OpenShell.](docs/hero.png)](https://ahuray.github.io/nachtwache-openclaw/)
+[![Nachtwache. Where did my command run? OpenClaw and NVIDIA OpenShell.](submission/cover.png)](https://ahuray.github.io/nachtwache-openclaw/)
 
 # Nachtwache — The Night Watch
 
-**The shift stopped. Would you restart the worker?** Two of our interrupted
-mock shifts had already recorded a restart and a ticket comment. One left
-temporary access in doubt. A second restart could repeat the first change.
+**OpenClaw said "sandboxed". The command ran on the host.**
 
-Nachtwache checks where OpenClaw runs tools and helps the next operator
-decide which changes need inspection. All six tickets are fictional.
+We set one documented OpenClaw option on purpose, `tools.exec.host: "gateway"`.
+The NVIDIA OpenShell policy did not change. OpenClaw still reported a
+sandboxed session, but the command read a marker that only the host can
+read. A forbidden upload reached our mock server, and OpenShell had no
+matching decision.
 
-| Try it | What happens |
+![The live control, replayed from its timed transcript. OpenClaw reports a sandboxed runtime. The fence finds the command on the host and 11 bypasses. After the setting is restored, all 14 checks pass.](submission/control.gif)
+
+We repeated this control 20 times on one laptop. `openclaw sandbox explain`
+answered in 17 of those runs and said `sandboxed` every time. The fence found
+the wrong route in all 20 and passed again after every restoration. See
+[every attempt](DEMO.md#repeated-control), including three that ended early.
+
+Nachtwache catches this from the outside. It compares what arrived at the
+server with what OpenShell decided. Silence alone never counts as a block.
+It then guards a night shift of six fictional tickets, where a person
+approves each change and the next operator can see what really happened.
+
+| You want to | Start here |
 | --- | --- |
-| `make demo` | Run a synthetic shift, see a changed copy rejected and verify the original. |
-| `make workshop` after the demo | Decide whether to approve a restart and whether to grant a temporary metrics read. A script chooses the calls. |
-| Watch the film | A script chose calls, OpenClaw routed them and NVIDIA OpenShell enforced the policy. A human reviewed the changes. |
+| Check your own agents for this setting | [One read-only command](#check-your-own-agents) |
+| See a whole shift offline in seconds | [`make demo`](#run-the-synthetic-demo) |
+| Decide as the human on duty | `make workshop` after the demo |
+| Watch it | [Film, 1:59](https://ahuray.github.io/nachtwache-openclaw/submission/nachtwache.mp4) · [Uncut control, 0:30](https://ahuray.github.io/nachtwache-openclaw/submission/control.mp4) · [Its transcript](docs/control.txt) |
+| Click through it | [The night shift in ten scenes](https://ahuray.github.io/nachtwache-openclaw/) · [Both reports](docs/reports.md) |
 
-**[Try the handover](https://ahuray.github.io/nachtwache-openclaw/docs/night-shift.html#scene-10)** ·
-[Watch the 1:59 film](https://ahuray.github.io/nachtwache-openclaw/submission/nachtwache.mp4) ·
-[30-second cut](https://ahuray.github.io/nachtwache-openclaw/submission/nachtwache-30s.mp4) ·
-[Both reports](docs/reports.md) ·
-[Offline film and transcripts](DEMO.md#interactive-presentation)
+A script chose the agent's calls, so every run is repeatable. OpenClaw
+routed them, OpenShell enforced the policy and a person approved the changes.
+
+## Check your own agents
+
+You need Node.js, Bash and this checkout. Nothing is installed or changed,
+and no Gateway is contacted. The script prints only agent IDs and fixed words.
+
+```sh
+node plugin/nachtwache-audit/check.mjs \
+  <(openclaw config get agents --json) <(openclaw config get tools --json)
+```
+
+```text
+Nachtwache routing check · settings only
+support-bot  WARNING      exec leaves the OpenShell sandbox · tools.exec.host=gateway
+helper       no warning   OpenShell for all sessions · exec host sandbox
+notes        NOT CHECKED  sandbox mode non-main · backend openshell · exec host gateway
+3 agents read · 1 with a warning · 1 not checked
+```
+
+This covers agents that use OpenShell for all sessions. Every other setup is
+listed as `NOT CHECKED`, never as safe. Settings cannot show where a command
+ran. That takes the [fence](#what-counts-as-a-block). See
+[exit codes and limits](plugin/nachtwache-audit/README.md#check-your-own-agents).
 
 ## Run the synthetic demo
 
-Start in a clean checkout on Linux x86_64 with Python 3.10+ including
-SQLite, Bash, GNU Make, curl, tar, gzip, awk, sha256sum and core utilities.
-First use downloads the OpenShell 0.1.12 CLI and prover and checks the
-release checksums. No Docker, OpenClaw, Node, credentials or payment needed.
+You need Linux x86_64 with Python 3.10+ including SQLite, Bash, GNU Make,
+curl, tar, gzip, awk, sha256sum and core utilities. First use downloads the
+OpenShell 0.1.12 CLI and prover and checks the release checksums. No Docker,
+OpenClaw, Node, credentials or payment needed.
 
 ```sh
+git clone https://github.com/ahuray/nachtwache-openclaw.git
+cd nachtwache-openclaw
 make demo
 ```
 
-**Read your report.** Copy the last command printed on success. It points
-to this exact rehearsal. Look for three passing fences, one retry after
-approval and a restored restriction. The verifier also rejects a changed
-copy and rechecks the original. The mock services, executor, approval ledger
-and verifier run locally. The operator, decisions and OpenShell observations
-are simulated.
+The output answers four questions and ends with the morning report. Look for
+three passing fences, one retry after approval and a restored restriction.
+The verifier also rejects a changed copy and rechecks the original. The mock
+services, executor, approval ledger and verifier run locally. The operator,
+decisions and OpenShell observations are simulated.
 
 **Take the human's seat.** After the demo, try this two-minute exercise
 in a terminal.
@@ -145,7 +181,8 @@ timings, expected failures and the [four approval outcomes](DEMO.md#four-case-te
    with the stopped journal. A request can reach the listener and still
    fail. Keep the change open for human review.
 
-For scripts use `python3 -m pack inbox --json`. Exit 0 means every shift
+`make report` shows one shift. If any other shift is unresolved, it says so
+first. For scripts use `python3 -m pack inbox --json`. Exit 0 means every shift
 verified, 1 means unsealed work and 2 means the view is incomplete or
 unavailable. GNU Make returns 2 for either error. A stop stays unverified
 even after a human inspects it. Keep unrelated files outside `evidence/`.
@@ -191,10 +228,10 @@ tools cannot establish where every tool runs.
 
 ### Catch a routing mistake before a shift
 
-The [Nachtwache audit plugin](plugin/nachtwache-audit/README.md) checks
-for agents configured to use OpenShell in all sessions with commands
-explicitly routed to the Gateway. The warning names the affected agent
-and setting. It adds no tools.
+The [Nachtwache audit plugin](plugin/nachtwache-audit/README.md) adds the
+same check to OpenClaw's own security audit. It looks for agents configured
+to use OpenShell in all sessions with commands explicitly routed to the
+Gateway. The warning names the affected agent and setting. It adds no tools.
 
 <details>
 <summary>Reproduce the warning and see what the live comparison established</summary>
@@ -234,6 +271,9 @@ On 17 December 2026 a local script chose calls and proposed the action.
 OpenClaw 2026.12.14 managed the session and routed those calls through
 OpenShell 0.1.12 on Linux. The film labels this **LIVE · REPLAY**.
 The [run history](DEMO.md#live-qualification) includes the stopped attempts.
+**The code has changed since.** The approval prompt, journal and reports are
+newer than these recordings. Offline tests cover them. No live approved shift
+has run on this exact version.
 
 | Recorded outcome | What the records showed |
 | --- | --- |

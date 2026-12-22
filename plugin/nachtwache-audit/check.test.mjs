@@ -1,0 +1,86 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+
+const script = join(import.meta.dirname, "check.mjs");
+const defaults = { sandbox: { mode: "all", backend: "openshell" }, maxConcurrent: 80 };
+const gateway = { exec: { host: "gateway" } };
+// The exact answer from OpenClaw 2026.12.14 for a section that was never set.
+const unset = name => ({ ok: false, error: { type: "cli_error",
+  message: `Config path is valid but unset: ${name}. The runtime default applies until you set an authored ` +
+    `value with openclaw config set ${name} <value>.` } });
+
+function check(agents, tools) {
+  const directory = mkdtempSync(join(tmpdir(), "nachtwache-check-"));
+  try {
+    const paths = [agents, tools].map((value, i) => {
+      const path = join(directory, `${i}.json`);
+      writeFileSync(path, typeof value === "string" ? value : JSON.stringify(value));
+      return path;
+    });
+    const before = paths.map(path => readFileSync(path, "utf8"));
+    const run = spawnSync(process.execPath, [script, ...paths], { encoding: "utf8", env: {} });
+    assert.deepEqual(paths.map(path => readFileSync(path, "utf8")), before);
+    assert.doesNotMatch(run.stdout + run.stderr, /PRIVATE/);
+    return run;
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
+}
+
+test("names each affected agent and keeps every unsupported setup explicit", () => {
+  const entries = {
+    "support-bot": { workspace: "/PRIVATE" }, helper: { tools: { exec: { host: "sandbox" } } },
+    own: { tools: gateway }, notes: { sandbox: { mode: "non-main" } },
+    box: { sandbox: { backend: "docker" } }, away: { tools: { exec: { host: "node" } } },
+    odd: { sandbox: { backend: "PRIVATE" } }, "PRIVATE name": {},
+  };
+  const run = check({ ownership: "explicit", defaults, entries }, gateway);
+  assert.equal(run.status, 1);
+  for (const line of [
+    /^support-bot +WARNING +exec leaves the OpenShell sandbox · tools\.exec\.host=gateway$/m,
+    /^own +WARNING +.* · agents\.entries own tools\.exec\.host=gateway$/m,
+    /^helper +no warning +OpenShell for all sessions · exec host sandbox$/m,
+    /^notes +NOT CHECKED +sandbox mode non-main · backend openshell · exec host gateway$/m,
+    /^box +NOT CHECKED +sandbox mode all · backend docker · exec host gateway$/m,
+    /^away +NOT CHECKED +.* exec host node$/m,
+    /^odd +NOT CHECKED +.* backend unrecognized · exec host gateway$/m,
+    /^\(unreadable agent\) +NOT CHECKED/m,
+    /^8 agents read · 2 with a warning · 5 not checked$/m,
+    /Settings cannot show where a command ran/,
+  ]) assert.match(run.stdout, line);
+});
+
+test("clears only when every agent is in scope", () => {
+  for (const tools of [unset("tools"), {}, { exec: { host: "auto" } }]) {
+    const run = check({ defaults, entries: { operator: {} } }, tools);
+    assert.equal(run.status, 0);
+    assert.match(run.stdout, /0 with a warning · 0 not checked/);
+  }
+  // A stock profile has no OpenShell sandbox. Silence there must not look like a pass.
+  const stock = check({ entries: { main: {} }, defaults: { maxConcurrent: 80 } }, unset("tools"));
+  assert.equal(stock.status, 2);
+  assert.match(stock.stdout, /^main +NOT CHECKED +sandbox mode unset · backend unset · exec host unset$/m);
+});
+
+test("unusable answers never look like a result", () => {
+  const agents = { defaults, entries: { operator: {} } };
+  const invalid = { ok: false, error: { type: "cli_error", message: "OpenClaw config is invalid: PRIVATE" } };
+  for (const [left, right] of [[agents, invalid], [invalid, {}], [unset("agents"), {}], [agents, unset("plugins")],
+    ["PRIVATE", {}], [agents, ""], [[], {}], [{ entries: {} }, {}], [{ entries: "PRIVATE" }, {}]]) {
+    const run = check(left, right);
+    assert.equal(run.status, 2);
+    assert.equal(run.stdout, "");
+    assert.match(run.stderr, /^Check unavailable\. /);
+  }
+  assert.equal(spawnSync(process.execPath, [script], { env: {} }).status, 2);
+});
+
+test("legacy rosters and an absent roster follow the collector", () => {
+  assert.match(check({ defaults, list: [{ id: "old" }] }, gateway).stdout, /^old +WARNING/m);
+  assert.match(check({ defaults, list: [{ id: "old", tools: gateway }] }, {}).stdout, /agents\.list old tools\.exec\.host=gateway/);
+  assert.match(check({ defaults }, gateway).stdout, /^main +WARNING/m);
+});

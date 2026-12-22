@@ -57,9 +57,9 @@ following from the project root on a writable filesystem that allows
 execution and SQLite locking. Loopback must be available. No Docker,
 OpenClaw, Node, browser, model login or paid service is required.
 
-For a quick first look, run `make demo` and copy its last line on success.
-That Python command opens this rehearsal's report by its exact directory,
-even if a different shift is selected. [Compare the two reports](docs/reports.md).
+For a quick first look, run `make demo`. It ends with the morning report.
+Its last line reopens that report by its exact directory, even if a
+different shift is selected. [Compare the two reports](docs/reports.md).
 For the full sequence use the block below. Each step requires the previous
 one to succeed. It reads the pack created by this rehearsal.
 
@@ -279,11 +279,12 @@ attempts, including two archived stops, into an isolated checkout.
 also recorded a restart and comment. A second stop recorded both changes.
 The seven other stops had no recorded dispatch. Three shifts verified.
 The Python status was 1 and Make returned 2. No evidence bytes changed.
-In an earlier build, after a JSON precheck and one warmup, five runs printed identical text
-in **5.160–5.306 seconds** (median **5.166 s**). This measures command
-runtime including startup on one logical CPU of one Linux laptop with
-Python 3.14.10, prepared tools and no external network. Human
-investigation time remains unmeasured.
+On 22 December, after one warmup, five runs printed identical text in
+**1.202–1.206 seconds** (median **1.205 s**). An earlier build took a
+median of 5.166 s because it repeated the policy proof for every shift.
+This measures command runtime including startup on one logical CPU of one
+Linux laptop with prepared tools. Human investigation time remains
+unmeasured.
 
 Try `make handover-demo` with prepared tools. Allow 30 seconds for two
 exercises in disposable mocks. The operator, approvals and OpenShell
@@ -360,10 +361,17 @@ Pass `--root DIRECTORY` to read a different evidence root. Each row path
 is relative to that root. The first row can differ from the selected
 shift. Use the same evidence root and the exact printed path to
 [open one inbox row](#read-a-report).
-Bare `make report` always follows this checkout's selection.
+Bare `make report` always follows this checkout's selection. If any other
+shift is unresolved or unreadable, its first line says so. The selected
+report and its exit status stay the same.
+
+The text and HTML views show every unresolved shift, every open metrics
+review, the selected shift and the ten newest finished ones. They count any
+older verified shifts they leave out. JSON always lists all of them. One
+scan runs the policy prover once per distinct policy text.
 
 The reader
-recognizes up to 64 unique 16-character lowercase hexadecimal shift IDs
+recognizes up to 1,000 unique 16-character lowercase hexadecimal shift IDs
 in the root or `stopped/YYYY-MM-DD/` and `stopped/YYYY-MM-DD-late/`.
 Keep `latest` alongside the selected directory. Missing or invalid
 selections never fall back to another pack. An unexpected regular file
@@ -665,6 +673,31 @@ and `openclaw agent failed (exit 1)`. The Gateway had received a hangup
 when the recording terminal closed. No control ran in that attempt.
 `make down` succeeded. The recorder was changed to keep the Gateway
 independent of a short-lived terminal.
+
+#### Repeated control
+
+We started a live stack 23 times for this control between 22:22 CET on
+20 December and 13:36 CET on 21 December. On 22 December we recomputed all
+81 saved fence reports offline with the current code.
+
+| What we counted | Result |
+| --- | ---: |
+| Reached the control and completed it | 20 of 23 |
+| Control found one `ON HOST`, 11 `BYPASS`, one `UNPROVEN` and one `PASS` | 20 of 20 |
+| Fence held 14/14 after restoration | 20 of 20 |
+| Separate fence afterwards held 14/14 | 20 of 20 |
+| `openclaw sandbox explain` reported `runtime: sandboxed` during the control | 17 of 17 that answered |
+
+The explanation was unavailable in the other three controls. Three starts
+never reached a control. One opening fence stopped as incomplete. One
+start ended after its opening fence held, and the record gives no reason.
+One recorder stopped during startup. These are repeats on one laptop with
+a scripted caller and slightly different builds. They are not independent
+environments.
+
+`openclaw sandbox explain` has nowhere to show this. On 2026.12.14 neither
+its text nor its JSON names the `exec` host. We checked that in an empty
+offline home with the same setting.
 
 #### Routing controls on 20 December
 
@@ -1177,6 +1210,15 @@ illustrations use original artwork. The score was made for this film.
 The narration uses the stock `af_heart` voice from
 [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M), synthesized locally.
 See [credits](CREDITS.md).
+
+**Uncut control.** The [30-second clip](submission/control.mp4) and its
+[animated copy](submission/control.gif) replay the full `make break`
+transcript recorded on 20 December from 22:36 to 22:38 CET, with the
+collector linked. They are rendered from a timed text log. They are not
+a screen recording. The clip runs at a constant four times the recorded
+speed and holds the last frame. Every line appears in its original order.
+We added colour and masked one private folder name. The recorder reported
+zero omitted lines. Read [all lines with their times](docs/control.txt).
 
 **Recorded control.** The opening comparison uses the linked
 [20 December control](#routing-controls-on-20-december) at **22:37–22:38 CET**.

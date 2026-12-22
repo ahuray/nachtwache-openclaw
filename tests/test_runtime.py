@@ -13,6 +13,7 @@ from fence.runtime import (
     check_state,
     invoke,
     prove,
+    reuse_proofs,
     settings,
 )
 
@@ -66,6 +67,25 @@ class RuntimeTests(unittest.TestCase):
                 proc = subprocess.CompletedProcess([], 0 if change else 1, json.dumps(record | change))
                 with patch("fence.runtime.invoke", return_value=proc), self.assertRaises(FenceError):
                     boundary("a", "b")
+
+    def test_proofs_are_reused_only_inside_a_scan_and_only_after_success(self):
+        text = (POLICY / "base.yaml").read_text()
+        with patch("fence.runtime.invoke", wraps=invoke) as calls:
+            with reuse_proofs():
+                first = prove(text)
+                first["result"] = "edited by a caller"
+                self.assertEqual(prove(text)["result"], "within_boundary")
+                self.assertEqual(calls.call_count, 2)
+                for _ in range(2):
+                    with self.assertRaises(FenceError):
+                        prove(text.replace("9111", "9113"))
+                self.assertGreaterEqual(calls.call_count, 4)
+                with self.assertRaises(FenceError):
+                    prove(text, metrics=True)
+            count = calls.call_count
+            prove(text)
+            prove(text)
+            self.assertEqual(calls.call_count, count + 4)
 
     def test_missing_binary(self):
         with patch("fence.runtime.PROVER", POLICY / "absent"), self.assertRaises(FenceError):

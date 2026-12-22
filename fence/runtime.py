@@ -1,10 +1,13 @@
 """Local nightshift interfaces. Never route probes to a default user profile."""
+import copy
 import hashlib
 import json
 import os
 import re
 import secrets
 import subprocess
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -104,6 +107,19 @@ def boundary(candidate, boundary_path):
     return {k: result[k] for k in ("prover_version", "result", "exit_code", "coverage")}
 
 
+_proofs = ContextVar("proofs", default=None)
+
+
+@contextmanager
+def reuse_proofs():
+    """During one read-only scan, prove each distinct policy text once. Never cache a failure."""
+    token = _proofs.set({})
+    try:
+        yield
+    finally:
+        _proofs.reset(token)
+
+
 def prove(candidate, *, metrics=False):
     """Prove both directions against one of two independently constructed boundaries."""
     validate_policy(POLICY)
@@ -111,7 +127,12 @@ def prove(candidate, *, metrics=False):
         raise FenceError("missing .tools/openshell-prover-v0.1.12/openshell-prover")
     if not isinstance(candidate, str) or not candidate.strip():
         raise FenceError("missing candidate policy")
+    proofs = _proofs.get()
     base = POLICY / "base.yaml"
+    # The key holds every input. A policy edit during the scan can never match.
+    key = candidate, metrics, base.read_bytes(), PROVER.stat().st_mtime_ns, PROVER.stat().st_size
+    if proofs is not None and key in proofs:
+        return copy.deepcopy(proofs[key])
     with TemporaryDirectory() as temp:
         path = Path(temp) / "candidate.yaml"
         path.write_text(candidate, encoding="utf-8")
@@ -123,7 +144,10 @@ def prove(candidate, *, metrics=False):
             boundary(base, path)
         except FenceError as exc:
             raise FenceError("candidate does not cover the required policy") from exc
-    return dict(result, reverse="within_boundary")
+    result = dict(result, reverse="within_boundary")
+    if proofs is not None:
+        proofs[key] = copy.deepcopy(result)
+    return result
 
 
 def settings(name):

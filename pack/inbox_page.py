@@ -1,7 +1,7 @@
 """A portable, script-free handover. Never insert raw notes or load anything remotely."""
 from html import escape
 
-from .inbox import INSPECT, facts, heading, label, next_step
+from .inbox import INSPECT, facts, heading, label, next_step, shown
 from .report import admin_warnings
 
 STYLE = """
@@ -91,7 +91,9 @@ def page(data, details, *, rehearsal=False):
     if data.get("error"):
         warning += f'<p class="notice">{escape(data["error"])}</p>'
     advice = INSPECT if data["exit_code"] else "Each pack verified offline. Review the operator notes before acting."
-    rows = "".join(_entry(r, details[r["shift"]], r["shift"] == selected) for r in data["runs"])
+    visible, omitted = shown(data)
+    rows = "".join(_entry(r, details[r["shift"]], r["shift"] == selected) for r in visible)
+    rows += f'<p class="meta">{escape(omitted)}</p>' if omitted else ""
     scope = "SYNTHETIC EXERCISE" if rehearsal else "LOCAL EVIDENCE"
     note = "Private snapshot · Row paths are relative to the evidence root"
     if rehearsal:

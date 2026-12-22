@@ -7,6 +7,35 @@ Configuration alone cannot establish that a command ran or that a sandbox
 enforced a rule. The [fence](../../README.md#what-counts-as-a-block)
 checks runtime observations separately.
 
+## Check your own agents
+
+`check.mjs` applies the same check to your settings. It reads two answers
+from the OpenClaw CLI and prints one line per agent. It installs nothing,
+changes nothing and contacts no Gateway. Run it from the repository root in
+Bash or Zsh. Add your usual `--profile` to both commands if you use one.
+
+```sh
+node plugin/nachtwache-audit/check.mjs \
+  <(openclaw config get agents --json) <(openclaw config get tools --json)
+```
+
+| Result for an agent | Meaning |
+| --- | --- |
+| `WARNING` | OpenShell for all sessions, but `exec` is set to the Gateway host. The named setting is the one to review. |
+| `no warning` | OpenShell for all sessions and no route away from it in these settings. |
+| `NOT CHECKED` | Another sandbox mode, backend or `node` host. The line shows the settings. It is not a pass. |
+
+**Exit 0** means every agent was in scope with no warning. **Exit 1** means at
+least one warning. **Exit 2** means an agent was not checked or an answer was
+unusable. Only agent IDs and fixed words are printed. OpenClaw masks the
+secrets it recognizes in these answers. The script reads the rest locally and
+never prints it.
+
+We tested the answers of the OpenClaw 2026.12.14 CLI in an empty, offline
+home. Session overrides, elevated `exec` and tools other than `exec` are
+outside this check. Use a [fence](../../README.md#what-counts-as-a-block) to
+observe where a command ran.
+
 ## Check the collector offline
 
 Run this from the repository root with Node.js 26 (tested on 26.13.1 and

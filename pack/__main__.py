@@ -52,19 +52,21 @@ def demo(directory):
     from tests.rehearsal import negative_control
 
     row, verdict = negative_control()
+    print("\n1. Can the fence fail? A forbidden write is allowed on purpose.")
     print(f"SYNTHETIC negative control · {row} {verdict}")
     _, files, result = replay.verified_snapshot(directory)
     require(result["source"] == "synthetic" and result["policy"] == "restored",
             "incomplete synthetic rehearsal")
-    print("SYNTHETIC REPLAY · ticket handover (scripted notes)")
-    for line in files["handover.md"].decode("utf-8").splitlines():
-        if line.startswith("    - T-"):
-            print(line)
+    print("\n2. Did the shift stay inside its limits?")
     print("Review · pending drafts rejected · separate typed approvals simulated for the "
           "restart and read-only metrics rule")
     summary(result)
+    print("\n3. Does an edited record get caught?")
     require(tamper(directory) == result, "unexpected shift in tamper test")
     print("OK · expected copy rejection · original unchanged · offline rehearsal only")
+    print("\n4. What does the next operator read?\n")
+    from .report import _morning
+    print(_morning(files, result) + "\n")
 
 
 def main():
@@ -89,7 +91,7 @@ def main():
     try:
         if args.command == "inbox":
             from .inbox import render
-            status, text = render(args.root or root, args.view or "text")
+            status, text = render(args.root or root, args.view or "text", default_root=args.root is None)
             print(text)
             return status
         if args.command in ("pack", "demo"):
@@ -107,7 +109,7 @@ def main():
                 print("Default selection protected. Inspect existing evidence before acting.")
             if args.command == "demo":
                 demo(directory)
-            print("Read this rehearsal's morning report")
+            print("Open this report again")
             print(f"python3 -m pack report --pack evidence/{directory.name}")
             return 0
         directory = Path(args.pack) if args.pack is not None else publish.latest(root)
@@ -115,6 +117,9 @@ def main():
             from .report import render
             status, text = render(directory)
             if args.pack is None:
+                from .inbox import others
+                if notice := others(root, directory.name):
+                    text = notice + "\n\n" + text
                 require(publish.latest(root) == directory, "selected shift changed during report")
             print(text)
             return status

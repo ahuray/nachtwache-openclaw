@@ -597,6 +597,9 @@ across live writers or attest to the current service state. A malformed
 sealed pack remains unavailable. Summaries contain only fixed labels and
 validated fields. The optional HTML includes escaped report text generated
 from the same bytes. [Usage and exit codes](DEMO.md#read-the-shift-inbox).
+Within one scan, a successful policy proof is reused for identical policy
+text, base policy and prover. A failed proof is never reused. The text and
+HTML views fold older finished shifts and state how many. JSON has them all.
 
 The inbox treats an explicit stop without `execution_requested` differently
 from an unfinished journal. An operator-turn admin observation, a recorded

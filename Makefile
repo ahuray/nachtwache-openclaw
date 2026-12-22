@@ -44,7 +44,8 @@ handover-demo: tools
 	@python3 -B -m tests.inbox_demo
 
 demo: tools
-	@$(MAKE) --no-print-directory static
+	@$(MAKE) --no-print-directory static >/dev/null
+	@echo "OK · OpenShell prover · both policies match their reviewed limits, checked in both directions"
 	@python3 -m pack demo
 
 # Prepared tools only. The human reviews disposable mock actions in a terminal.

@@ -253,7 +253,52 @@ class InboxTests(unittest.TestCase):
         self.assertIn("Inbox unavailable", self.read(2, root=empty))
         for i in range(64):
             (self.root / f"{i:016x}").mkdir()
-        self.assertIn("Inbox unavailable", self.read(2))
+        # The earlier limit. A long-lived folder must keep showing its alerts.
+        self.assertIn("65 unresolved", self.read(2))
+        with patch.object(inbox, "MAX_RUNS", 64):
+            self.assertIn("Inbox unavailable", self.read(2))
+
+    def test_older_finished_shifts_fold_but_an_old_stop_stays_first(self):
+        finished = {"status": "verified", "source": "live", "mode": "REPLAY", "executor_dispatch": "requested",
+                    "executor_restart": "confirmed", "executor_comment": "confirmed", "policy": "restored",
+                    "policy_gap": None, "operator_turn_admin": [], "action": "review-notes"}
+        for i in range(200):
+            path = self.root / f"{i:016x}"
+            path.mkdir()
+            (path / "events.jsonl").write_bytes(b"{}\n")
+        # One finished shift still has an open metrics review. The selected shift is the oldest of all.
+        pending, selected = f"{0:016x}", f"{1:016x}"
+        publish.select(self.root / selected)
+        real = inbox._read
+
+        def read(directory, valid):
+            if directory == self.stopped:
+                return real(directory, valid)
+            row = finished | {"last_event": 5000 + int(directory.name, 16)}
+            if directory.name == pending:
+                row |= {"policy": "pending", "action": "review-metrics"}
+            return row, "Morning report"
+
+        with patch.object(inbox, "_read", read):
+            text, html = self.read(1), self.read(1, "--html")
+            data = json.loads(self.read(1, "--json"))
+        self.assertEqual(len(data["runs"]), 201)
+        self.assertEqual([r["shift"] for r in data["runs"][:2]], [self.stopped.name, pending])
+        for view in (text, html):
+            self.assertIn("1 unresolved · 200 verified", view)
+            self.assertIn("188 older verified shifts not shown. Use --json for the full list.", view)
+            for shift in (self.stopped.name, pending, selected, f"{199:016x}", f"{190:016x}"):
+                self.assertIn(shift, view)
+            self.assertNotIn(f"{189:016x}", view)
+        self.assertTrue(text.rstrip().endswith(f"make report PACK=evidence/{self.stopped.name}"))
+
+    def test_printed_command_needs_no_variables_only_for_this_checkout(self):
+        self.assertIn(f"\nmake report PACK=evidence/{self.stopped.name}\n", self.read(1))
+        self.assertNotIn("make report PACK", self.read(1, root=self.root))
+        archive = self.root / "stopped" / "2026-12-17-late"
+        archive.mkdir(parents=True)
+        self.stopped.rename(archive / self.stopped.name)
+        self.assertIn(f"\nmake report PACK=evidence/stopped/2026-12-17-late/{self.stopped.name}\n", self.read(2))
 
     def test_inbox_rejects_an_in_flight_change_to_a_journal_or_selection(self):
         original = storage.snapshot

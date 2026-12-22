@@ -7,11 +7,12 @@ from datetime import date, datetime, timezone
 
 from fence.cli import ERRORS
 from fence.evidence import require
-from fence.runtime import policy_version
+from fence.runtime import policy_version, reuse_proofs
 
 from . import interrupted, replay, report, storage
 
-MAX_RUNS = 64
+MAX_RUNS = 1000
+MAX_REVIEWED = 10  # Finished verified shifts shown in the text and HTML views.
 UNAVAILABLE = (*ERRORS, AttributeError, AssertionError)
 INSPECT = "Inspect the service, ticket and loaded policy. Do not repeat the shift automatically."
 PARTIAL = "Partial inbox. Unexpected files in the evidence root. Preserve them and inspect the directory."
@@ -194,9 +195,10 @@ def scan(root):
     before = _inventory(root)
     runs, stamps, (selected, _), _, extras = before
     rows, details = [], {}
-    for shift, path in sorted(runs.items()):
-        row, details[shift] = _read(path, stamps[shift] is not None)
-        rows.append(dict(shift=shift, path=str(path.relative_to(root)), **row))
+    with reuse_proofs():
+        for shift, path in sorted(runs.items()):
+            row, details[shift] = _read(path, stamps[shift] is not None)
+            rows.append(dict(shift=shift, path=str(path.relative_to(root)), **row))
     require(before == _inventory(root), "inbox changed while reading")
     rows.sort(key=lambda r: r["last_event"] or 0, reverse=True)
     rows.sort(
@@ -225,6 +227,24 @@ def heading(data):
     rows = data["runs"]
     checked = sum(row["status"] == "verified" for row in rows)
     return f"{len(rows) - checked} unresolved · {checked} verified"
+
+
+def shown(data):
+    """Fold only old finished handovers. Anything unresolved or still open always stays visible."""
+    kept, finished = [], 0
+    for row in data["runs"]:
+        if row["status"] == "verified" and row["action"] == "review-notes" and row["shift"] != data["selected"]:
+            finished += 1
+            if finished > MAX_REVIEWED:
+                continue
+        kept.append(row)
+    return kept, folded(len(data["runs"]) - len(kept))
+
+
+def folded(count):
+    if not count:
+        return ""
+    return f"{count} older verified shift{'s' if count > 1 else ''} not shown. Use --json for the full list."
 
 
 def facts(row):
@@ -256,8 +276,9 @@ def label(row, key):
     return value.replace("-", " ")
 
 
-def text_view(data, details, *, rehearsal=False):
+def text_view(data, details, *, rehearsal=False, default_root=False):
     selected = data["selected"]
+    rows, note = shown(data)
     lines = [
         "Nachtwache · Shift inbox",
         heading(data),
@@ -267,7 +288,7 @@ def text_view(data, details, *, rehearsal=False):
         lines.append(data["error"])
     if data["exit_code"]:
         lines.append(INSPECT)
-    for row in data["runs"]:
+    for row in rows:
         lines.extend(
             (
                 "",
@@ -282,7 +303,13 @@ def text_view(data, details, *, rehearsal=False):
         lines.extend("  Review   " + msg for msg in report.admin_warnings(row["operator_turn_admin"] or []))
         if row["status"] == "unavailable":
             lines.append("  " + details[row["shift"]])
-    if not rehearsal:
+    if note:
+        lines.extend(("", note))
+    if default_root:
+        # Row paths contain only validated IDs and archive dates. The first row is the most urgent.
+        lines.extend(("", "Recorded evidence only. Verify and read the first shift.",
+                      f"make report PACK=evidence/{rows[0]['path']}"))
+    elif not rehearsal:
         lines.extend(
             (
                 "",
@@ -294,12 +321,24 @@ def text_view(data, details, *, rehearsal=False):
     return "\n".join(lines)
 
 
-def render(root, output="text"):
+def others(root, selected):
+    """One line for a default report, so an all-clear handover cannot hide an older problem."""
+    try:
+        rows = scan(root)[0]["runs"]
+    except UNAVAILABLE:
+        return "Attention · Other shifts could not be checked. Run make inbox before acting."
+    count = sum(row["status"] != "verified" and row["shift"] != selected for row in rows)
+    if not count:
+        return ""
+    return f"Attention · {count} other shift{'s are' if count > 1 else ' is'} unresolved. Run make inbox before acting."
+
+
+def render(root, output="text", *, default_root=False):
     try:
         data, details = scan(root)
     except UNAVAILABLE:
         message = (
-            "Inbox unavailable. Use a stable evidence directory with 1–64 unique shifts. "
+            "Inbox unavailable. Use a stable evidence directory with 1–1000 unique shifts. "
             "Inspect unexpected paths, links or changes. " + INSPECT
         )
         if output == "json":
@@ -313,4 +352,4 @@ def render(root, output="text"):
         from .inbox_page import page
 
         return data["exit_code"], page(data, details)
-    return data["exit_code"], text_view(data, details)
+    return data["exit_code"], text_view(data, details, default_root=default_root)

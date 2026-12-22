@@ -575,6 +575,22 @@ class ReportTests(ReportCase):
         load.assert_called_once_with(self.current)
         self.assertIn(last.strftime("%Y-%m-%d %H:%M:%S UTC"), text)
 
+    def test_default_report_names_other_unresolved_shifts_before_a_clean_handover(self):
+        shutil.copytree(self.approved, self.current, dirs_exist_ok=True)
+        publish.select(self.current)
+        self.assertTrue(self.report(0).startswith("Nachtwache · Morning report"))
+        for count, notice in ((1, "1 other shift is unresolved"), (2, "2 other shifts are unresolved")):
+            old = self.root / (str(count) * 16)
+            old.mkdir()
+            (old / "events.jsonl").write_bytes(lines([{
+                "kind": "stopped", "time": 1000, "mode": "REPLAY", "shift": old.name, "error": "never print this"}]))
+            text = self.report(0)
+            self.assertTrue(text.startswith(f"Attention · {notice}. Run make inbox before acting.\n\nNachtwache"))
+        # An explicit pack stays a report on that pack alone.
+        self.assertTrue(self.report(0, self.current).startswith("Nachtwache"))
+        (self.root / "unexpected").mkdir()
+        self.assertTrue(self.report(0).startswith("Attention · Other shifts could not be checked."))
+
     def test_invalid_seal_or_failed_replay_never_falls_back_to_partial_view(self):
         shutil.copytree(self.approved, self.current, dirs_exist_ok=True)
         with patch.object(storage, "snapshot") as partial:

@@ -25,7 +25,8 @@ seeded tickets, logs and services. No employer or customer data is needed.
   The new cover, diagrams, score and film illustrations were composed
   programmatically. Production used Python, Pillow, NumPy, SciPy,
   SoundFile, FontTools, Adwaita Mono and FFmpeg.
-  The original terminal recordings and local evidence remain private.
+  One redacted [control transcript](docs/control.txt) is public. The other
+  terminal recordings and local evidence remain private.
 
 ## Runtime and assistance
 
@@ -39,7 +40,9 @@ The scripted provider runs locally. The optional model-driven path uses
 the Anthropic API through OpenClaw’s embedded runtime and incurs provider
 charges. No paid service is required for the synthetic rehearsal.
 
-Claude Opus 5.5 and Claude Fable 5.2 assisted with design, reviews, code,
+Claude Opus 5.6 reviewed the release independently, fixed the approval
+codes and added the routing check, the faster inbox and the uncut control
+clip. Claude Opus 5.5 and Claude Fable 5.2 assisted with design, reviews, code,
 documentation and the earlier terminal recording. OpenAI Codex assisted
 with implementation, testing, writing, review and film editing. Claude
 Opus 5.5 and Gemini 4 Neon via Antigravity reviewed selected code,
