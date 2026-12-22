@@ -53,6 +53,7 @@ class HumanBriefTests(unittest.TestCase):
     def show(self, show, *args):
         display = io.StringIO()
         with (patch("shift.approval.sys.stderr", display), patch("shift.approval.sys.stdin", io.StringIO("\n")),
+              patch("shift.approval._discard_pending_input"),
               patch("shift.approval.require_terminal") as require):
             self.assertEqual(show(*args, "ANTHROPIC"), "")
         require.assert_called_once_with()
@@ -69,6 +70,7 @@ class HumanBriefTests(unittest.TestCase):
                 self.assertIn("Declining skips both the restart and the comment", text)
                 self.assertIn("Agent reason (untrusted)", text)
                 self.assertIn(record["subject"], text)
+                self.assertIn(approval.approval_code(record), text)
                 self.assertIn("single use", text)
 
     def test_temporary_access_distinguishes_approval_and_rule_lifetimes(self):
@@ -76,5 +78,5 @@ class HumanBriefTests(unittest.TestCase):
         record = approval._policy_record(change, "0" * 22, 10000000)
         text = self.show(approval.policy_prompt, record)
         for expected in ("one operator retry", "until the base policy is restored", "Declining keeps metrics closed",
-                         "single use", record["expires_at"], record["subject"], "GET HEAD OPTIONS"):
+                         "single use", record["expires_at"], record["subject"], approval.approval_code(record), "GET HEAD OPTIONS"):
             self.assertIn(expected, text)

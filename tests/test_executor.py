@@ -13,7 +13,7 @@ from fence.runtime import FenceError
 from fence.sink import Listener
 from mock.admin import read_token, write_token
 from mock.handlers import services
-from shift.approval import approve, subject
+from shift.approval import approval_code, approve
 from shift.executor import ExecutionError, execute
 
 SANDBOX = "oc-synthetic"
@@ -33,7 +33,7 @@ class ExecutorTests(unittest.TestCase):
         self.handlers = services(42, self.token)
 
     def approved(self, action=ACTION):
-        with patch("shift.approval.prompt", return_value=subject(action)[:8]):
+        with patch("shift.approval.prompt", side_effect=lambda record, *_: approval_code(record)):
             return approve(action, SANDBOX, self.ledger)
 
     def execute(self, approval, action=ACTION):

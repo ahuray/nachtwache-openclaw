@@ -46,8 +46,8 @@ in a terminal.
 make workshop
 ```
 
-Review the restart and fixed comment. If you agree, type the requested
-prefix. Decline the next request by pressing Enter alone. **Which changes
+Review the restart and fixed comment. If you agree, type the displayed
+code. Decline the next request by pressing Enter alone. **Which changes
 survive that refusal?** Check T-1013 too. Could you tell whether svc-a
 exceeded its 250 ms latency budget? The [practice shift](DEMO.md#review-a-shift-yourself)
 uses disposable mocks, the real approval reader and ledger, and simulated

@@ -165,10 +165,10 @@ make workshop
 
 Read the proposed T-1007 restart and fixed ticket comment. Treat the
 script's reason as untrusted. Enter alone declines. To approve, check the
-scope and expiry, then type the first eight lowercase hex characters of
-the displayed digest and press Enter. Each approval window lasts five
-minutes. The prompt can still wait for input afterward. A late prefix
-cannot authorize a change.
+scope and expiry, then type the displayed approval code and press Enter.
+Every prompt has a new code. Anything typed before the prompt appears is
+discarded. Each approval window lasts five minutes. The prompt can still
+wait for input afterward. A late code cannot authorize a change.
 
 **Before the second decision**, check why the script asks for more access.
 T-1013 asks whether svc-a p95 latency exceeded its 250 ms budget. The
@@ -1001,7 +1001,7 @@ cannot be checked, stay with the local script.
    log entries. It proposes a `svc-b` restart for T-1007.
 2. Review the exact action and fixed ticket comment. Treat the quoted reason
    as untrusted. Check the sandbox, policy, expiry and full action hash.
-   Type the first eight lowercase hex characters only if you approve.
+   Type the displayed approval code only if you approve.
    Enter alone declines both effects. Invalid input or an end of input
    stops the shift without a grant. The host rechecks the proposal and incident.
    Only the executor can dispatch the approved change.
@@ -1094,8 +1094,8 @@ operator and human input.
    for `/usr/bin/curl` to `host.openshell.internal:9104`. The rule covers
    the endpoint. The runner permits one operator GET to `/metrics`.
    Enter alone declines. Invalid input or an end of input stops the review.
-   Typing the first eight lowercase hex characters of the replacement
-   hash gives a single-use approval valid for five minutes.
+   Typing this prompt's own approval code gives a single-use approval
+   valid for five minutes. The first code does not work here.
    **The approval expires. The applied rule stays active until restored.**
 3. The host checks the loaded policy and full hash, reruns the prover and
    fence and requires only `read-metrics` to change. The same operator

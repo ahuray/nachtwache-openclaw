@@ -12,6 +12,8 @@ from fence.runtime import FenceError
 from shift import approval
 
 SANDBOX = "oc-synthetic"
+NONCE = "A" * 22
+START = 1_800_000_000
 CHUNK = "11111111-1111-4111-8111-111111111111"
 ACTION = {"action": "svc.restart", "target": "svc-b", "ticket": "T-1007", "reason": "Restart loop"}
 
@@ -22,32 +24,39 @@ class PolicyApprovalTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.ledger = Path(tmp.name) / "approvals"
         self.candidate = candidate(SANDBOX, CHUNK, BASE_HASH)
-        self.prefix = self.candidate["subject"][:8]
+        # The same code a prompt shows for this nonce and time.
+        self.code = approval.approval_code(approval._policy_record(self.candidate, NONCE, START))
 
     def grant(self):
-        with patch("shift.approval.policy_prompt", return_value=self.prefix):
+        with patch("shift.approval.policy_prompt", side_effect=lambda record, mode: approval.approval_code(record)):
             return approval.approve_policy(self.candidate, self.ledger, mode="REPLAY")
 
     def test_terminal_shows_exact_candidate(self):
-        terminal = io.StringIO(self.prefix + "\n")
+        terminal = io.StringIO(self.code + "\n")
         display = io.StringIO()
         with (patch.object(terminal, "isatty", return_value=True),
               patch.object(display, "isatty", return_value=True),
+              patch("shift.approval._discard_pending_input") as discard,
+              patch("shift.approval.secrets.token_urlsafe", return_value=NONCE),
+              patch("shift.approval.time.time", return_value=START),
               patch("shift.approval.sys.stdin", terminal), patch("shift.approval.sys.stderr", display)):
             record = approval.approve_policy(self.candidate, self.ledger, mode="REPLAY")
+        discard.assert_called_once_with()
         self.assertEqual(record["kind"], "policy.add_rule")
         self.assertEqual(record["method"], "typed-prefix")
         self.assertTrue(all(line.startswith("[REPLAY]") for line in display.getvalue().splitlines()))
-        for value in (*self.candidate.values(), record["expires_at"], "T-1013", "typed-prefix fallback",
+        for value in (*self.candidate.values(), record["expires_at"], "T-1013", "typed-prefix fallback", self.code,
                       "/usr/bin/curl", "REST", "read-only", "GET HEAD OPTIONS", "host.openshell.internal:9104"):
             self.assertIn(value, display.getvalue())
         self.assertEqual(approval.validate_policy_record(record, self.candidate), record)
 
     def test_terminal_required_and_decline(self):
-        with patch("shift.approval.sys.stdin", io.StringIO(self.prefix + "\n")), self.assertRaises(FenceError):
+        with patch("shift.approval.sys.stdin", io.StringIO(self.code + "\n")), self.assertRaises(FenceError):
             approval.approve_policy(self.candidate, self.ledger, mode="REPLAY")
-        for text in ("", "yes", self.prefix + "1", self.prefix[:-1], " " + self.prefix):
-            with (self.subTest(answer=text), patch("shift.approval.policy_prompt", return_value=text),
+        # The reviewed replacement always has the same hash. It must never confirm.
+        for text in ("", "yes", self.code + "1", self.code[:-1], " " + self.code, self.candidate["subject"][:8]):
+            with (self.subTest(answer=text), patch("shift.approval.secrets.token_urlsafe", return_value=NONCE),
+                  patch("shift.approval.time.time", return_value=START), patch("shift.approval.policy_prompt", return_value=text),
                   self.assertRaises(approval.Declined)):
                 approval.approve_policy(self.candidate, self.ledger, mode="REPLAY")
         self.assertFalse(self.ledger.exists())
@@ -89,14 +98,14 @@ class PolicyApprovalTests(unittest.TestCase):
     def test_review_must_still_match_when_confirmed(self):
         def changed(record, mode):
             self.candidate["base_hash"] = "c" * 64
-            return self.prefix
+            return approval.approval_code(record)
 
         with patch("shift.approval.policy_prompt", side_effect=changed), self.assertRaises(FenceError):
             approval.approve_policy(self.candidate, self.ledger, mode="REPLAY")
 
     def test_policy_and_restart_are_not_interchangeable(self):
         policy = self.grant()
-        with patch("shift.approval.prompt", return_value=approval.subject(ACTION)[:8]):
+        with patch("shift.approval.prompt", side_effect=lambda record, *_: approval.approval_code(record)):
             restart = approval.approve(ACTION, SANDBOX, self.ledger)
         with self.assertRaises(FenceError):
             approval.consume_policy(restart, self.candidate, self.ledger)

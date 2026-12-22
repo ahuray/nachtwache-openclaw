@@ -9,6 +9,7 @@ from fence.live import execute
 from fence.policy import BASE_HASH, METRICS_HASH, reviewed_policy
 from fence.probes import POLICY
 from fence.runtime import OS, PROVER, FenceError
+from shift.approval import approval_code
 from tests.observations import effective, observations
 from tests.test_drafts import CHUNK, OTHER, block, inbox
 from tests.test_shift import ShiftFixture
@@ -41,7 +42,7 @@ class ReviewFixture(ShiftFixture):
         self.install("fence.live.collect", side_effect=self.populate)
         self.collect.side_effect = execute
         self.confirm = self.install("shift.approval.policy_prompt",
-                                    side_effect=lambda r, mode: r["subject"][:8])
+                                    side_effect=lambda r, mode: approval_code(r))
 
     def readback(self, name):
         self.assertEqual(name, NAME)
@@ -188,7 +189,7 @@ class ReviewTests(ReviewFixture):
     def test_version_change_during_review(self):
         def changed(record, mode):
             self.changed_on_review = True
-            return record["subject"][:8]
+            return approval_code(record)
         self.confirm.side_effect = changed
         with self.assertRaisesRegex(FenceError, "loaded sandbox policy"):
             self.run_review()

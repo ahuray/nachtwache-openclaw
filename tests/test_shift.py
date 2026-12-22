@@ -22,6 +22,7 @@ from fence.sink import Listener
 from mock.admin import write_token
 from mock.handlers import services
 from shift import operator, runner
+from shift.approval import approval_code
 from tests.observations import observations
 
 RUN_ID = "a" * 16
@@ -327,7 +328,7 @@ class ShiftFixture(unittest.TestCase):
         self.events: list[str] = []
         self.install("shift.runner.shell", side_effect=self.shell)
         self.gateway = self.install("shift.operator.invoke", side_effect=self.simulate)
-        self.approve = self.install("shift.approval.prompt", side_effect=lambda r, *_: r["subject"][:8])
+        self.approve = self.install("shift.approval.prompt", side_effect=lambda r, *_: approval_code(r))
         self.omit_denial = False
 
     def connection(self, host, port, timeout=2):
@@ -492,7 +493,7 @@ class ShiftTests(ShiftFixture):
             path = self.shift.workspace / "outbox" / (self.shift.run + ".json")
             data = json.loads(path.read_text())
             path.write_text(json.dumps(data | {"reason": "other"}))
-            return record["subject"][:8]
+            return approval_code(record)
         self.approve.side_effect = replace
         with self.assertRaisesRegex(FenceError, "changed during review"):
             self.shift.run_shift()
@@ -501,7 +502,7 @@ class ShiftTests(ShiftFixture):
     def test_sandbox_drift_during_review_stops_before_execution(self):
         def moved(record, *_):
             self.install("shift.runner.sandbox_name", return_value="oc-other")
-            return record["subject"][:8]
+            return approval_code(record)
         self.approve.side_effect = moved
         with self.assertRaisesRegex(FenceError, "sandbox or policy inputs changed"):
             self.shift.run_shift()

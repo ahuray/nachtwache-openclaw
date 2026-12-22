@@ -231,9 +231,10 @@ Only one per shift matched the metrics criteria. The initial fence can
 itself trigger a draft, so a draft cannot establish who requested access
 (D12a).
 
-The human types the first eight hex characters of the replacement's full
-OpenShell hash. The runner consumes the bound five-minute approval once,
-checks the loaded revision and policy, reruns the prover and fence, and
+The human types a code shown only at this prompt. It is the first eight hex
+characters of a SHA-256 over the whole approval record, which includes the
+replacement's full OpenShell hash and a random nonce. The runner consumes
+the bound five-minute approval once, checks the loaded revision and policy, reruns the prover and fence, and
 requires exactly one changed expectation. The same operator session may
 then retry the read once and update the notes. The five-minute limit
 governs grant use. The rule stays active until restoration.
@@ -295,7 +296,7 @@ current policy. Neither view changes evidence or dispatches work.
 The operator writes `outbox/<shift>.json` during triage. The spike saw
 mirror mode copy a file to the host. The runner requires a fresh, bounded
 file, checks the [action policy](POLICY.md#actions) and only offers the
-seeded `svc-b` incident for review. Approval by typed hash prefix expires in
+seeded `svc-b` incident for review. Approval by typed code expires in
 five minutes. After rechecking the file and the incident, the executor
 atomically spends the approval before making an authenticated restart and
 adding the fixed ticket comment. The host persists the restart confirmation
@@ -312,9 +313,13 @@ One stopped shift recorded a decline and another recorded an expiry or
 clock error. Neither window contained an admin POST. At the time, both an
 empty response and an incorrect prefix produced the same decline. The exact
 input is **[unverified]**. In the current runner, only the eight lowercase
-hexadecimal characters followed by Enter approve the displayed hash.
-Enter alone declines. Invalid input and end of input stop the shift without
-issuing a grant. Offline tests cover all these paths and expiry.
+hexadecimal characters shown as the approval code, followed by Enter,
+approve the change. The recorded live shifts used the first eight
+characters of the action or policy hash instead. Those never changed
+between scripted shifts, so an operator could enter them without reading.
+Each prompt now has its own code and discards earlier terminal input. No
+live shift has used the new code yet. Enter alone declines. Invalid input
+and end of input stop the shift without issuing a grant. Offline tests cover all these paths and expiry.
 
 ### D12a. Attribute the denial to a dedicated operator turn
 

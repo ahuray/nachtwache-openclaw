@@ -7,6 +7,7 @@ import secrets
 import sqlite3
 import stat
 import sys
+import termios
 import time
 from contextlib import ExitStack, closing, contextmanager
 from datetime import datetime, timezone
@@ -202,6 +203,19 @@ def validate_policy_record(record, candidate):
     return record
 
 
+def approval_code(record):
+    """Bind the typed prefix to the whole record. Its random nonce makes each code fresh."""
+    return hashlib.sha256(_canonical(record).encode("utf-8")).hexdigest()[:8]
+
+
+def _discard_pending_input():
+    """Text entered before this prompt cannot answer it, not even as a decline."""
+    try:
+        termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
+    except (termios.error, OSError, ValueError) as exc:
+        raise FenceError("cannot clear earlier terminal input") from exc
+
+
 def require_terminal():
     if not sys.stdin.isatty() or not sys.stderr.isatty():
         raise FenceError("manual approval requires an interactive terminal")
@@ -218,7 +232,7 @@ def prompt(record, action, mode):
              f"Policy  {record['policy_version']}",
              f"Approval expires  {record['expires_at']}  ·  single use",
              f"Action SHA-256  {record['subject']}")
-    return _read_prefix(lines, mode)
+    return _read_prefix(record, lines, mode)
 
 
 def policy_prompt(record, mode):
@@ -231,12 +245,14 @@ def policy_prompt(record, mode):
              f"Policy version  {record['policy_version']}", f"Base hash  {record['base_hash']}",
              f"Approval expires  {record['expires_at']}  ·  single use",
              f"Narrow candidate SHA-256  {record['subject']}")
-    return _read_prefix(lines, mode)
+    return _read_prefix(record, lines, mode)
 
 
-def _read_prefix(lines, mode):
-    lines += ("Enter alone declines. Invalid input or EOF stops the shift.",
-              "To approve, type the first eight lowercase hex characters, then press Enter. ")
+def _read_prefix(record, lines, mode):
+    lines += (f"Approval code  {approval_code(record)}  ·  new for every prompt",
+              "Enter alone declines. Invalid input or EOF stops the shift.",
+              "To approve, type the approval code, then press Enter. ")
+    _discard_pending_input()
     print("\n".join(f"[{mode}] {line}" for line in lines), end="", file=sys.stderr, flush=True)
     # A prefix without Enter (including EOF after eight characters) is not
     # confirmation. Drain oversized lines in bounded chunks before stopping.
@@ -294,7 +310,7 @@ def _issue(ledger, build, confirm, declined):
     typed = confirm(record)
     if typed == "":
         raise Declined(declined)
-    if typed != record["subject"][:8]:
+    if typed != approval_code(record):
         raise InvalidConfirmation()
     with _ledger(ledger) as db:
         _check(record, build, nonce, issued)

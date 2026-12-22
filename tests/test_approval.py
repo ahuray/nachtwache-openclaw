@@ -2,7 +2,12 @@
 import io
 import json
 import os
+import pty
+import re
+import select
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -11,9 +16,13 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
+from fence.revision import BASE_HASH, METRICS_HASH
 from fence.runtime import FenceError
+from shift import approval
 from shift.approval import (
     Declined,
+    InvalidConfirmation,
+    approval_code,
     approve,
     consume,
     ensure_absent,
@@ -24,6 +33,9 @@ from shift.approval import (
 )
 
 RUN = "1234567890abcdef"
+NONCE = "A" * 22
+START = 1_800_000_000
+ROOT = Path(__file__).resolve().parent.parent
 RELATIVE = f"outbox/{RUN}.json"
 SANDBOX = "oc-synthetic"
 ACTION = {"action": "svc.restart", "target": "svc-b", "ticket": "T-1007",
@@ -112,18 +124,22 @@ class ApprovalTests(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.ledger = Path(tmp.name) / "ledger"
-        self.prefix = subject(ACTION)[:8]
+        # The same code a prompt shows for this nonce and time.
+        self.code = approval_code(approval._record(ACTION, SANDBOX, NONCE, START))
 
     def grant(self):
-        with patch("shift.approval.prompt", return_value=self.prefix):
+        with patch("shift.approval.prompt", side_effect=lambda record, *_: approval_code(record)):
             return approve(ACTION, SANDBOX, self.ledger)
 
     def test_terminal_confirmation_and_rejection(self):
-        with patch("shift.approval.sys.stdin", io.StringIO(self.prefix + "\n")), self.assertRaises(FenceError):
+        with patch("shift.approval.sys.stdin", io.StringIO(self.code + "\n")), self.assertRaises(FenceError):
             approve(ACTION, SANDBOX, self.ledger)
-        for answer in ("", "yes", self.prefix + "0", " " + self.prefix):
+        # The proposal digest is the same every night. It must never confirm.
+        for answer in ("", "yes", self.code + "0", " " + self.code, subject(ACTION)[:8]):
             with (
                 self.subTest(answer=answer),
+                patch("shift.approval.secrets.token_urlsafe", return_value=NONCE),
+                patch("shift.approval.time.time", return_value=START),
                 patch("shift.approval.prompt", return_value=answer),
                 self.assertRaises(Declined),
             ):
@@ -131,14 +147,18 @@ class ApprovalTests(unittest.TestCase):
         self.assertFalse(self.ledger.exists())
 
     def test_simulated_terminal_shows_exact_action(self):
-        terminal = io.StringIO(self.prefix + "\n")
+        terminal = io.StringIO(self.code + "\n")
         display = io.StringIO()
         with patch.object(terminal, "isatty", return_value=True), patch.object(display, "isatty", return_value=True), \
-                patch("shift.approval.sys.stdin", terminal), patch("shift.approval.sys.stderr", display):
+                patch("shift.approval.sys.stdin", terminal), patch("shift.approval.sys.stderr", display), \
+                patch("shift.approval._discard_pending_input") as discard, \
+                patch("shift.approval.secrets.token_urlsafe", return_value=NONCE), \
+                patch("shift.approval.time.time", return_value=START):
             record = approve(ACTION, SANDBOX, self.ledger, mode="REPLAY")
+        discard.assert_called_once_with()
         self.assertTrue(all(line.startswith("[REPLAY]") for line in display.getvalue().splitlines()))
         for value in (ACTION["target"], ACTION["ticket"], ACTION["reason"], SANDBOX,
-                      record["subject"], record["expires_at"], record["policy_version"]):
+                      record["subject"], record["expires_at"], record["policy_version"], self.code):
             self.assertIn(value, display.getvalue())
 
     def test_duplicate_nonce_and_insecure_ledger(self):
@@ -221,3 +241,80 @@ class ApprovalTests(unittest.TestCase):
         with ThreadPoolExecutor(2) as pool:
             spent = [pool.submit(spend) for _ in range(2)]
             self.assertCountEqual([future.result() for future in spent], [False, True])
+
+
+CHILD = """
+import json, sys
+from pathlib import Path
+from fence.revision import BASE_HASH, candidate
+from shift import approval
+action, ledger = json.loads(sys.argv[1]), Path(sys.argv[2])
+change = candidate("oc-synthetic", "11111111-1111-4111-8111-111111111111", BASE_HASH)
+for kind in sys.argv[3:]:
+    try:
+        if kind == "restart":
+            approval.approve(action, "oc-synthetic", ledger, mode="REPLAY")
+        else:
+            approval.approve_policy(change, ledger, mode="REPLAY")
+        print("approved", flush=True)
+    except approval.InvalidConfirmation:
+        print("invalid", flush=True)
+    except approval.Declined:
+        print("declined", flush=True)
+"""
+
+
+class RealTerminalTests(unittest.TestCase):
+    """The kernel holds typed-ahead input. Only a pseudo-terminal can show that."""
+
+    def review(self, prompts, early, answer):
+        """Send early input before the process starts, then answer each prompt after reading it."""
+        master, slave = pty.openpty()
+        self.addCleanup(os.close, master)
+        with tempfile.TemporaryDirectory() as tmp:
+            try:
+                os.write(master, early)
+                child = subprocess.Popen([sys.executable, "-B", "-c", CHILD, json.dumps(ACTION), tmp + "/ledger",
+                                          *prompts], cwd=ROOT, stdin=slave, stderr=slave, stdout=subprocess.PIPE)
+            finally:
+                os.close(slave)
+            self.addCleanup(child.stdout.close)
+            self.addCleanup(child.wait)
+            self.addCleanup(child.kill)
+            seen, codes = b"", []
+            deadline = time.monotonic() + 20
+            while len(codes) < len(prompts):
+                ready, _, _ = select.select([master], [], [], max(0, deadline - time.monotonic()))
+                self.assertTrue(ready, "prompt never arrived")
+                seen += os.read(master, 4096)
+                if seen.count(b"then press Enter. ") > len(codes):
+                    codes.append(re.findall(rb"Approval code  ([0-9a-f]{8}) ", seen)[-1].decode())
+                    os.write(master, answer(codes).encode() + b"\n")
+            out, _ = child.communicate(timeout=20)
+        self.assertEqual(child.returncode, 0)
+        return codes, out.decode().split()
+
+    def test_input_before_a_prompt_neither_approves_nor_declines(self):
+        # Both proposal digests are public and constant. Pasting them early once approved both changes.
+        paste = f"{subject(ACTION)[:8]}\n{METRICS_HASH[:8]}\n".encode()
+        for early in (paste, b"\n\n", b"make inbox\n", b"unfinished"):
+            with self.subTest(early=early):
+                _, outcomes = self.review(("restart", "policy"), early, lambda codes: codes[-1])
+                self.assertEqual(outcomes, ["approved", "approved"])
+
+    def test_each_prompt_needs_its_own_displayed_code(self):
+        codes, outcomes = self.review(("restart", "restart", "policy", "policy"), b"", lambda codes: codes[0])
+        self.assertEqual(len(set(codes)), 4)
+        self.assertEqual(outcomes, ["approved", "invalid", "invalid", "invalid"])
+        for digest in (subject(ACTION), METRICS_HASH, BASE_HASH):
+            self.assertNotIn(digest[:8], codes)
+            _, outcomes = self.review(("restart", "policy"), b"", lambda _, code=digest[:8]: code)
+            self.assertEqual(outcomes, ["invalid", "invalid"])
+
+    def test_unclearable_input_stops_before_reading(self):
+        with (patch("shift.approval.require_terminal"), patch("shift.approval.sys.stderr", io.StringIO()),
+              patch("shift.approval.sys.stdin", io.StringIO("\n")) as stdin, tempfile.TemporaryDirectory() as tmp):
+            with self.assertRaisesRegex(FenceError, "earlier terminal input") as raised:
+                approve(ACTION, SANDBOX, Path(tmp) / "ledger")
+            self.assertNotIsInstance(raised.exception, (Declined, InvalidConfirmation))
+            self.assertEqual(stdin.read(), "\n")

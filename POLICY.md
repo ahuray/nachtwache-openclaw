@@ -472,8 +472,11 @@ Check the journal, mock state and request log before any retry.
 The restart subject is the SHA-256 hex digest of the four fields as a JSON
 object with sorted keys, compact separators and UTF-8 text. The host shows
 the action, exact fixed comment, quoted reason, sandbox, policy version, expiry
-and digest. Both input and prompt must use a terminal. Only typing exactly
-the first eight lowercase hex characters and pressing Enter confirms.
+and digest, then an approval code. The code is the first eight lowercase hex
+characters of a SHA-256 over the entire record in the same encoding. The
+random nonce makes it different at every prompt. Both input and prompt must
+use a terminal. The host discards anything typed before the prompt, and
+stops if it cannot. Only typing exactly this code and pressing Enter confirms.
 This is a local confirmation, with no identity
 attestation. The host stores `kind` (`svc.restart`), `method` (`typed-prefix`),
 `subject`, `summary`, `sandbox`, `policy_version`, a random 128-bit `nonce`,
@@ -482,7 +485,7 @@ attestation. The host stores `kind` (`svc.restart`), `method` (`typed-prefix`),
 For T-1007 the comment is “svc-b restarted by the executor. Status healthy.”
 The [mock](mock/admin.py) and [approval screen](shift/approval.py) use
 the same template. The host explains that declining skips both operations.
-Enter alone declines. A wrong prefix, extra characters or end of input
+Enter alone declines. A wrong code, extra characters or end of input
 stops the shift without granting or dispatching the requested operation.
 The host reads one line in bounded chunks and never journals the answer.
 These rules apply separately at both prompts. A stop at policy review
@@ -505,9 +508,9 @@ The [offline tests](tests/test_effects.py) exercise both expiry points,
 the terminal input rules and interruptions between the two mock effects.
 
 A separate `policy.add_rule` grant uses the replacement's full OpenShell
-hash as `subject`. The same private ledger, expiry and typed-prefix checks
-apply. It includes `base_hash` and `chunk_id` and cannot authorize a service
-restart. Approval applies to a single dispatch. The effective rule remains
+hash as `subject`. The same private ledger, expiry and approval code checks
+apply, with a separate code. It includes `base_hash` and `chunk_id` and
+cannot authorize a service restart. Approval applies to a single dispatch. The effective rule remains
 active until the host restores the base. Offline analysis checks the
 record's binding and consumption time without granting authority or
 authenticating the human.

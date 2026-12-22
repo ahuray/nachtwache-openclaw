@@ -12,6 +12,7 @@ import tempfile
 import time
 import unittest
 from contextlib import closing, redirect_stderr
+from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
@@ -39,10 +40,17 @@ class ConfirmationInputTests(unittest.TestCase):
     def test_exact_input_and_deliberate_decline_are_distinct_from_unusable_input(self):
         proposal = candidate(SANDBOX, CHUNK, BASE_HASH)
         for policy in (False, True):
-            prefix = (proposal["subject"] if policy else approval.subject(ACTION))[:8]
+            nonce = "A" * 22
+            build = (partial(approval._policy_record, proposal) if policy
+                     else partial(approval._record, ACTION, SANDBOX))
+            # An all-digit code has no uppercase form to reject. Use a time whose code has a letter.
+            start = next(t for t in range(1_800_000_000, 1_800_000_100)
+                         if not approval.approval_code(build(nonce, t)).isdigit())
+            prefix = approval.approval_code(build(nonce, start))
+            earlier = build(nonce, start)["subject"][:8]
             for text, expected in (("", "end_of_input"), (prefix, "end_of_input"),
                                    ("mistyped\n", "invalid_input"), (prefix + " \n", "invalid_input"),
-                                   (prefix.upper() + "\n", "invalid_input"),
+                                   (prefix.upper() + "\n", "invalid_input"), (earlier + "\n", "invalid_input"),
                                    (prefix + "a" * 56 + "\n", "invalid_input"),
                                    ("x" * 8192 + "\n", "invalid_input"),
                                    ("\n", "declined"), (prefix + "\n", "approved")):
@@ -51,7 +59,10 @@ class ConfirmationInputTests(unittest.TestCase):
                     tail = "next line\n" if text.endswith("\n") else ""
                     terminal = Terminal(text + tail)
                     display = Terminal()
-                    with patch.object(sys, "stdin", terminal), patch.object(sys, "stderr", display):
+                    with (patch.object(sys, "stdin", terminal), patch.object(sys, "stderr", display),
+                          patch("shift.approval._discard_pending_input"),
+                          patch("shift.approval.secrets.token_urlsafe", return_value=nonce),
+                          patch("shift.approval.time.time", return_value=start)):
                         try:
                             if policy:
                                 approval.approve_policy(proposal, ledger, mode="REPLAY")
@@ -406,7 +417,7 @@ class InterruptedEffectsTests(ReviewFixture):
             path = self.shift.workspace / "outbox" / (self.shift.run + ".json")
             action = json.loads(path.read_bytes())
             path.write_text(json.dumps({**action, "reason": "Changed proposal"}))
-            return record["subject"][:8]
+            return approval.approval_code(record)
         self.approve.side_effect = changed
         text = self.stopped(FenceError)
         self.assertIn("Invalid proposal", text)
@@ -421,7 +432,7 @@ class InterruptedEffectsTests(ReviewFixture):
 
         def late(record, *_):
             self.install("time.time", side_effect=lambda: real() + 300)
-            return record["subject"][:8]
+            return approval.approval_code(record)
         self.approve.side_effect = late
         alert = self.stopped(approval.Expired)
         self.assertIn("Approval expired", alert)

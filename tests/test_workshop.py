@@ -69,13 +69,13 @@ class SyntheticChoices(unittest.TestCase):
                 prompts.append(prompt)
                 answer = next(decisions)
                 if answer == "match":
-                    digest = re.findall(r"SHA-256  ([0-9a-f]{64})", prompt)[-1]
-                    return digest[:8] + "\n"
+                    return re.findall(r"Approval code  ([0-9a-f]{8}) ", prompt)[-1] + "\n"
                 if answer == "interrupt":
                     raise KeyboardInterrupt
                 return answer
 
         with (tempfile.TemporaryDirectory() as tmp, patch.object(tempfile, "tempdir", tmp),
+              patch("shift.approval._discard_pending_input"),
               patch.object(sys, "stdin", FakeStdin()), redirect_stderr(err), redirect_stdout(out),
               patch.object(publish, "select", side_effect=AssertionError),
               patch.object(publish, "select_rehearsal", side_effect=AssertionError),

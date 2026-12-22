@@ -384,7 +384,7 @@ sequenceDiagram
     H-->>AP: No change
     AP->>OS: Confirm the original revision
   else Approve
-    H-->>AP: Type the first eight hex characters
+    H-->>AP: Type the approval code from this prompt
     AP->>AP: Recheck the base and spend the grant
     AP->>OS: Set only the generated policy and wait
     AP->>FT: Check loaded hash, effective policy and fresh fence
