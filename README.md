@@ -16,7 +16,9 @@ We repeated this control 20 times on one laptop. `openclaw sandbox explain`
 answered in 17 of those runs and said `sandboxed` every time. The fence found
 the wrong route in all 20 and passed again after every restoration.
 [All 23 starts](DEMO.md#repeated-control) are listed, including three that
-ended early.
+ended early. One [full transcript](docs/control.txt) is public. The other
+recordings stay private, so run `make break` on a live stack to check for
+yourself.
 
 Nachtwache catches this from the outside. It compares what arrived at the
 server with what OpenShell decided. Silence alone never counts as a block.

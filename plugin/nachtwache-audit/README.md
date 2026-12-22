@@ -33,7 +33,8 @@ never prints it.
 
 We ran this with Node.js 24 and 26 on answers from the OpenClaw 2026.12.14
 CLI in an empty, offline home. Session overrides, elevated `exec` and tools other than `exec` are
-outside this check. Use a [fence](../../README.md#what-counts-as-a-block) to
+outside this check. It reads only the profile you name, so name the one
+your Gateway uses. Use a [fence](../../README.md#what-counts-as-a-block) to
 observe where a command ran.
 
 ## Check the collector offline

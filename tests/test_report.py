@@ -588,6 +588,13 @@ class ReportTests(ReportCase):
             self.assertTrue(text.startswith(f"Attention · {notice}. Run make inbox before acting.\n\nNachtwache"))
         # An explicit pack stays a report on that pack alone.
         self.assertTrue(self.report(0, self.current).startswith("Nachtwache"))
+        # A partial inbox is not an all-clear, even when every readable shift verified.
+        for name in ("1" * 16, "2" * 16):
+            shutil.rmtree(self.root / name)
+        self.assertTrue(self.report(0).startswith("Nachtwache"))
+        (self.root / "shifts.html").write_text("exported view")
+        self.assertTrue(self.report(0).startswith("Attention · Other shifts could not be checked."))
+        (self.root / "shifts.html").unlink()
         (self.root / "unexpected").mkdir()
         self.assertTrue(self.report(0).startswith("Attention · Other shifts could not be checked."))
 

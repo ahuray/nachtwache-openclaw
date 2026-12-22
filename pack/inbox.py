@@ -48,7 +48,11 @@ def _slots(root):
             for index, entry in enumerate(entries):
                 require(index < MAX_RUNS + 3, "too many inbox entries")
                 name = entry.name
-                if level == "root" and name in ("latest", "last-demo"):
+                if level == "root" and name == "latest":
+                    continue  # Checked with the selection.
+                if level == "root" and name == "last-demo":
+                    # A folder or link here could hide a shift. Fail like any other unknown folder.
+                    storage._stamp(entry.stat(follow_symlinks=False))
                     continue
                 if level == "root" and name == "stopped":
                     visit(path / name, "archive")
@@ -323,13 +327,14 @@ def text_view(data, details, *, rehearsal=False, default_root=False):
 
 def others(root, selected):
     """One line for a default report, so an all-clear handover cannot hide an older problem."""
+    unchecked = "Attention · Other shifts could not be checked. Run make inbox before acting."
     try:
-        rows = scan(root)[0]["runs"]
+        data = scan(root)[0]
     except UNAVAILABLE:
-        return "Attention · Other shifts could not be checked. Run make inbox before acting."
-    count = sum(row["status"] != "verified" and row["shift"] != selected for row in rows)
+        return unchecked
+    count = sum(row["status"] != "verified" and row["shift"] != selected for row in data["runs"])
     if not count:
-        return ""
+        return unchecked if data.get("error") else ""
     return f"Attention · {count} other shift{'s are' if count > 1 else ' is'} unresolved. Run make inbox before acting."
 
 

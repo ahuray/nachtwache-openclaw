@@ -292,6 +292,21 @@ class InboxTests(unittest.TestCase):
             self.assertNotIn(f"{189:016x}", view)
         self.assertTrue(text.rstrip().endswith(f"make report PACK=evidence/{self.stopped.name}"))
 
+    def test_a_rehearsal_pointer_that_is_not_a_plain_file_cannot_hide_a_shift(self):
+        pointer = self.root / "last-demo"
+        pointer.write_text(self.stopped.name + "\n")
+        self.assertIn("1 unresolved", self.read(1))
+        pointer.unlink()
+        hidden = self.root.parent / "hidden"
+        hidden.write_bytes(b"x")
+        self.addCleanup(hidden.unlink)
+        for make in (pointer.mkdir, lambda: pointer.symlink_to(hidden), lambda: os.link(hidden, pointer),
+                     lambda: os.mkfifo(pointer)):
+            make()
+            for view in ((), ("--html",), ("--json",)):
+                self.assertIn("nbox unavailable", self.read(2, *view))
+            pointer.rmdir() if pointer.is_dir() and not pointer.is_symlink() else pointer.unlink()
+
     def test_printed_command_needs_no_variables_only_for_this_checkout(self):
         self.assertIn(f"\nmake report PACK=evidence/{self.stopped.name}\n", self.read(1))
         self.assertNotIn("make report PACK", self.read(1, root=self.root))

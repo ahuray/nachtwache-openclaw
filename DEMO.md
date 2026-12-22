@@ -693,7 +693,9 @@ never reached a control. One opening fence stopped as incomplete. One
 start ended after its opening fence held, and the record gives no reason.
 One recorder stopped during startup. These are repeats on one laptop with
 a scripted caller and slightly different builds. They are not independent
-environments.
+environments. Only the [transcript of start 5](docs/control.txt) is public.
+You cannot recompute the other counts from this repository. `make break`
+repeats the control on your own [live stack](#live-prerequisites).
 
 <details>
 <summary>All 23 starts</summary>

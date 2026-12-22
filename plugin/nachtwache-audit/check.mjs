@@ -42,10 +42,15 @@ export function review(agents, tools) {
   if (!members?.length) throw new Error("No agents found in the agents answer.");
   const [collect] = plugin.securityAuditCollectors;
   const path = agents.entries === undefined ? "agents.list" : "agents.entries";
+  const seen = new Set();
   return members.map(([id, agent]) => {
     if (typeof id !== "string" || !ID.test(id) || !isRecord(agent)) {
       return { id: "(unreadable agent)", status: "NOT CHECKED", detail: "agent entry not recognized" };
     }
+    // OpenClaw treats these spellings as one agent. The collector keeps the first.
+    const name = (id.startsWith("_") ? id.replace(/-+$/, "") : id).toLowerCase();
+    if (seen.has(name)) return { id, status: "NOT CHECKED", detail: "repeats an earlier agent ID" };
+    seen.add(name);
     const pick = key => agent.sandbox?.[key] ?? agents.defaults?.sandbox?.[key];
     const own = agent.tools?.exec?.host;
     const host = word("host", own ?? tools.exec?.host);
@@ -55,6 +60,10 @@ export function review(agents, tools) {
     const [finding] = collect({ config: { agents: { defaults: agents.defaults, entries: { [id]: agent } }, tools } });
     if (finding) {
       return { id, status: "WARNING", detail: `exec leaves the OpenShell sandbox · ${setting}=gateway` };
+    }
+    const sections = [agents.defaults, agents.defaults?.sandbox, agent.sandbox, agent.tools, agent.tools?.exec, tools.exec];
+    if (sections.some(value => value != null && !isRecord(value))) {
+      return { id, status: "NOT CHECKED", detail: "settings not recognized" };
     }
     if (mode === "all" && backend === "openshell" && ["unset", "auto", "sandbox"].includes(host)) {
       return { id, status: "no warning", detail: `OpenShell for all sessions · exec host ${host}` };
@@ -78,7 +87,7 @@ function main(args) {
   for (const row of rows) console.log(`${row.id.padEnd(width)}  ${row.status.padEnd(11)}  ${row.detail}`);
   console.log(`${rows.length} agent${rows.length === 1 ? "" : "s"} read · ${count("WARNING")} with a warning · ` +
     `${count("NOT CHECKED")} not checked`);
-  console.log("Settings cannot show where a command ran. Session overrides and elevated exec are outside this check.");
+  console.log("Settings cannot show where a command ran. Session overrides, elevated exec and other tools are outside this check.");
   if (count("WARNING")) return 1;
   return count("NOT CHECKED") ? 2 : 0;
 }

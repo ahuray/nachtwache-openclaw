@@ -71,6 +71,21 @@ test("always reports, also through a link, and never relies on a newer Node feat
   assert.doesNotMatch(code, /import\.meta\.(main|dirname|filename)/);
 });
 
+test("never clears a repeated agent or a setting it cannot read", () => {
+  const cases = [
+    [{ ops: {}, OPS: { tools: gateway } }, {}, /^OPS +NOT CHECKED +repeats an earlier agent ID$/m],
+    [{ ops: {} }, { exec: "PRIVATE" }, /^ops +NOT CHECKED +settings not recognized$/m],
+    [{ ops: { sandbox: "PRIVATE" } }, {}, /^ops +NOT CHECKED +settings not recognized$/m],
+    [{ ops: { tools: "PRIVATE" } }, {}, /^ops +NOT CHECKED +settings not recognized$/m],
+    [{ ops: { tools: { exec: ["PRIVATE"] } } }, {}, /^ops +NOT CHECKED +settings not recognized$/m],
+  ];
+  for (const [entries, tools, line] of cases) {
+    const run = check({ defaults, entries }, tools);
+    assert.equal(run.status, 2);
+    assert.match(run.stdout, line);
+  }
+});
+
 test("clears only when every agent is in scope", () => {
   for (const tools of [unset("tools"), {}, { exec: { host: "auto" } }]) {
     const run = check({ defaults, entries: { operator: {} } }, tools);
