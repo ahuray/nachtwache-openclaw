@@ -272,7 +272,7 @@ def label(row, key):
         return {
             "no-submission-recorded": "no submission recorded",
             "restoration-recorded": "restoration recorded, unverified",
-            "unconfirmed": "restoration unconfirmed",
+            "unconfirmed": "grant use unknown" if row["policy_gap"] == "grant-only" else "restoration unconfirmed",
             "pending": "review pending · access stayed closed",
         }.get(value, value)
     if value == "confirmed" and row["status"] != "verified":

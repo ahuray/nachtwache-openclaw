@@ -481,6 +481,19 @@ class CurrentStateTests(unittest.TestCase):
             self.observe(2)
             self.assertEqual(self.http.call_count, 1)
 
+    def test_single_digit_pid_is_accepted_but_init_never_is(self):
+        def cli(cmd, *args, **kwargs):
+            result = self.cli(cmd, *args, **kwargs)
+            if cmd[0] == "ss":
+                return SimpleNamespace(stdout=result.stdout.replace("pid=123,", f"pid={pid},"))
+            return result
+
+        self.command.side_effect = cli
+        for pid, status in (("7", 0), ("1", 2)):
+            with self.subTest(pid=pid):
+                (self.run / "mock.pid").write_text(pid + "\n")
+                self.observe(status)
+
     def test_wrong_owner_and_ambiguous_marker_never_dispatch(self):
         with patch("shift.status.os.getuid", return_value=os.getuid() + 1):
             self.observe(2)

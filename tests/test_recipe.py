@@ -94,6 +94,24 @@ class RecipeTests(unittest.TestCase):
         ''')
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_single_digit_pid_is_a_service_but_init_and_malformed_ids_are_not(self):
+        # A fresh container can give a service PID 2-9. PID 1 is never one of ours.
+        result = self.shell('''
+            process_start() { echo 5; }
+            echo 5 >"$RUN/mock.start"
+            for pid in 2 9 10 4194304; do
+              echo "$pid" >"$RUN/mock.pid"
+              [[ "$(service_pid mock)" == "$pid" ]]
+            done
+            for pid in 1 0 02 -2 "2 3" x ""; do
+              echo "$pid" >"$RUN/mock.pid"
+              status=0
+              service_pid mock || status=$?
+              [[ "$status" == 2 ]]
+            done
+        ''')
+        self.assertEqual((result.returncode, result.stdout), (0, ""), result.stderr)
+
     def test_failed_service_receipt_prevents_launch(self):
         result = self.shell('''
             process_start() { return 1; }

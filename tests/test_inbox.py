@@ -416,6 +416,10 @@ class InboxTests(unittest.TestCase):
                 self.assertEqual((row["policy"], row["policy_gap"]), ("unconfirmed", reason))
                 self.assertIn(phrase, self.read(1))
                 self.assertIn(phrase, self.read(1, "--html").split("<details>", 1)[0])
+                # Nothing was submitted after a bare grant, so no restoration can have failed.
+                state = "grant use unknown" if reason == "grant-only" else "restoration unconfirmed"
+                self.assertIn(f"  T-1013   Metrics access · {state}\n", self.read(1))
+                self.assertIn(f"<dt>T-1013 · Access</dt><dd>{state.capitalize()}</dd>", self.read(1, "--html"))
 
     @unittest.skipUnless(OS.is_file() and PROVER.is_file(), "requires local OpenShell 0.1.12 tools")
     def test_all_verified_one_snapshot_per_pack_then_corruption(self):

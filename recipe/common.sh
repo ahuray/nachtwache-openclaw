@@ -135,7 +135,7 @@ service_pid() {
   [[ -f "$marker.pid" && ! -L "$marker.pid" && -f "$marker.start" && ! -L "$marker.start" ]] || return 2
   pid=$(<"$marker.pid") || return 2
   start=$(<"$marker.start") || return 2
-  [[ "$pid" =~ ^[1-9][0-9]+$ && "$start" =~ ^[0-9]+$ ]] || return 2
+  [[ "$pid" =~ ^([2-9]|[1-9][0-9]+)$ && "$start" =~ ^[0-9]+$ ]] || return 2
   current=$(process_start "$pid") || return "$?"
   [[ "$current" =~ ^[0-9]+$ ]] || return 2
   [[ "$current" == "$start" ]] || return 1

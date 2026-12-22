@@ -47,7 +47,7 @@ def _owned(lock):
     require(os.path.samestat(os.fstat(lock.fileno()), (RUN / "stack.lock").lstat()), "stack lock changed")
     cid = _marker("gateway.cid", r"[a-f0-9]{64}")
     name = _marker("sandbox-name", r"oc-[a-z0-9-]{1,128}")
-    pid = _marker("mock.pid", r"[1-9][0-9]{1,9}")
+    pid = _marker("mock.pid", r"[2-9]|[1-9][0-9]{1,9}")
     start = _marker("mock.start", r"[0-9]{1,20}")
     # The mock appends every GET. Never cause it to create or follow a missing or linked log.
     sink = (RUN / "sink.jsonl").lstat()
