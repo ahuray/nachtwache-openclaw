@@ -1,0 +1,54 @@
+name: Offline checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # No secrets, sandbox or model. Only the pinned OpenShell download needs the network.
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: make tools
+      - name: Prove both policies against their reviewed boundaries
+        run: make static
+      - name: Recompute the recorded live run
+        run: make recorded
+      - name: Run a synthetic shift end to end
+        run: make demo
+      - name: Run the four approval outcomes
+        run: make test-demo
+      - name: Run the full test suite
+        run: make test
+
+  plugin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node --test plugin/nachtwache-audit/*.test.mjs examples/audit.test.mjs
+      - run: pipx run ruff==0.17.8 check .

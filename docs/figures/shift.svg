@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="624" viewBox="0 0 1200 624" role="img" aria-labelledby="shift-title shift-desc">
+  <title id="shift-title">Who can restart the worker?</title>
+  <desc id="shift-desc">For T-1007 the operator proposes a restart, a human approves it, and only the executor restarts the mock service and comments.</desc>
+  <path fill="#09182f" d="M0 0H1200V624H0Z"/>
+  <text x="52" y="70" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="42" font-weight="700" text-anchor="start">Who can restart the worker?</text>
+  <text x="1148" y="66" fill="#bacce2" font-family="Liberation Mono, Courier New, monospace" font-size="24" font-weight="500" text-anchor="end">T-1007</text>
+  <path d="M52 100H1148" stroke="#485d79" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="192" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="start">Operator</text>
+  <rect x="320" y="136" width="304" height="88" rx="10" fill="#142c49" stroke="#485d79" stroke-width="2"/>
+  <text x="472" y="190" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="600" text-anchor="middle">Proposes a restart</text>
+  <text x="52" y="320" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="start">Reviewer</text>
+  <path d="M584 224v36m-9 -12l9 12 9 -12" stroke="#ffcb83" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="520" y="264" width="312" height="88" rx="10" fill="#142c49" stroke="#ffcb83" stroke-width="2"/>
+  <text x="676" y="318" fill="#ffcb83" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="600" text-anchor="middle">Approves the action</text>
+  <text x="52" y="448" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="32" font-weight="700" text-anchor="start">Executor</text>
+  <path d="M784 352v36m-9 -12l9 12 9 -12" stroke="#ffcb83" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="720" y="392" width="416" height="88" rx="10" fill="#142c49" stroke="#485d79" stroke-width="2"/>
+  <text x="928" y="446" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="600" text-anchor="middle">Restarts svc-b and comments</text>
+  <path d="M52 524H1148" stroke="#485d79" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="578" fill="#85f1d0" font-family="Arial, Liberation Sans, sans-serif" font-size="28" font-weight="700" text-anchor="start">One approval</text>
+  <text x="292" y="578" fill="#fff7e2" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="500" text-anchor="start">The executor checks the action again and uses the grant once.</text>
+</svg>

@@ -1,0 +1,15 @@
+{
+  "source": "live",
+  "sandbox": "oc-0mnwfctcfesvttco",
+  "before": "b50ee6c50fe2a1f1",
+  "after": "4c6f4fe005db7a90",
+  "base_hash": "a6f6e7ae28ecf00cd4b715f2232280ce6e31dbf6cce988367deadde5542bb9f1",
+  "loaded_hash": "4f52ec42a29cc1cb5a95dbbcf28714ea8841191d00c18e297728e744a01d0983",
+  "changes": [
+    {
+      "id": "read-metrics",
+      "before": "deny",
+      "after": "allow"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "nachtwache-audit",
+  "name": "Nachtwache audit",
+  "description": "Check for an explicit Gateway exec route on agents configured for OpenShell.",
+  "configSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

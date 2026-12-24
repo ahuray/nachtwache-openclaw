@@ -1,0 +1,12 @@
+{
+  "ticket": "T-1013",
+  "target": "eu-metrics",
+  "rule": "allowed_read",
+  "binary": "/usr/bin/curl",
+  "protocol": "rest",
+  "enforcement": "enforce",
+  "access": "read-only",
+  "approval": "human",
+  "base_hash": "a6f6e7ae28ecf00cd4b715f2232280ce6e31dbf6cce988367deadde5542bb9f1",
+  "candidate_hash": "4f52ec42a29cc1cb5a95dbbcf28714ea8841191d00c18e297728e744a01d0983"
+}

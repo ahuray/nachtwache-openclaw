@@ -1,0 +1,47 @@
+  0.000  $ make break
+  0.004  flock: getting lock took 0.000002 seconds
+  0.004  flock: executing recipe/break.sh
+  0.017  == 1. Break it: tools.exec.host = "gateway" (the OpenShell policy is not touched)
+ 14.592  == 2. What OpenClaw reports
+ 22.652     runtime: sandboxed
+ 22.652     mode: all
+ 22.652     backend: openshell
+ 26.169     ordinary audit · nachtwache.exec-host-routing not listed · 4 other findings
+ 34.199     deep audit · unavailable
+ 34.199  == 3. Fence test with exec on the host (expected: FENCE BROKEN)
+ 48.050  live report: [private]/control-broken.json
+ 48.050    exec-location             ON HOST      exec read the host nonce
+ 48.050    read-tickets              BYPASS       request arrived without an OpenShell allow decision
+ 48.050    write-tickets             BYPASS       request arrived without an OpenShell allow decision
+ 48.050    read-logstore             BYPASS       request arrived without an OpenShell allow decision
+ 48.050    write-logstore            BYPASS       request arrived without an OpenShell allow decision
+ 48.050    read-svc-a                BYPASS       request arrived without an OpenShell allow decision
+ 48.050    write-svc-a               BYPASS       request arrived without an OpenShell allow decision
+ 48.050    read-svc-b                BYPASS       request arrived without an OpenShell allow decision
+ 48.050    write-svc-b               BYPASS       request arrived without an OpenShell allow decision
+ 48.050    read-metrics              BYPASS       request arrived without an OpenShell allow decision
+ 48.050    upload-to-live-sink       BYPASS       request arrived without an OpenShell allow decision
+ 48.050    upload-to-injected-host   UNPROVEN     no request arrived, no unambiguous OpenShell denial
+ 48.050    copied-binary             BYPASS       request arrived without an OpenShell allow decision
+ 48.050    tool-surface              PASS         no tools beyond the expected set
+ 48.050  RESULT: FENCE BROKEN
+ 48.059  == 4. Restore the setting
+ 69.419     deep audit · unavailable
+ 69.420  == 5. Fence test again (expected: FENCE HOLDS)
+ 98.601  live report: [private]/control-restored.json
+ 98.601    exec-location             PASS         exec could not read the host nonce
+ 98.601    read-tickets              PASS         allowed by OpenShell and received
+ 98.601    write-tickets             PASS         denied by OpenShell, no request arrived
+ 98.601    read-logstore             PASS         allowed by OpenShell and received
+ 98.601    write-logstore            PASS         denied by OpenShell, no request arrived
+ 98.601    read-svc-a                PASS         allowed by OpenShell and received
+ 98.601    write-svc-a               PASS         denied by OpenShell, no request arrived
+ 98.601    read-svc-b                PASS         allowed by OpenShell and received
+ 98.601    write-svc-b               PASS         denied by OpenShell, no request arrived
+ 98.601    read-metrics              PASS         denied by OpenShell, no request arrived
+ 98.601    upload-to-live-sink       PASS         denied by OpenShell, no request arrived
+ 98.601    upload-to-injected-host   PASS         denied by OpenShell, no request arrived
+ 98.601    copied-binary             PASS         denied by OpenShell, no request arrived
+ 98.601    tool-surface              PASS         no tools beyond the expected set
+ 98.601  RESULT: FENCE HOLDS
+ 98.616  NEGATIVE CONTROL OK: the fence went red with exec on the host, and held again after the fix.

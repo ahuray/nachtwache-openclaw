@@ -1,0 +1,24 @@
+{
+  "files": {
+    "decisions.jsonl": "722c4f4a357118d325ea789d4a663b45603490261d7af18f97f3fa0198f054c5",
+    "events.jsonl": "4e7d92d88b82f3be3b7f10fb1b41dcb3a37d8320e58145235bed85e4f5c1908b",
+    "fence-diff.json": "173beb9eb43dde94c2fed4d3ebcfbf311fd5677f68949ab15e1cb2879a332146",
+    "fence-metrics.json": "2e75c1aaa172047b610382b5359d73dc7a1d07a065ea0dd62560082b33433044",
+    "fence-restored.json": "ff7039b52166fa7a7c5de316f24b4e4b6d2a2aa243156943ca27d4547aa8bcd6",
+    "fence.json": "e5424b65cac015d2a6e1863f6657187a32292aaf74d10ab42527f0607bdb2298",
+    "handover.md": "30e2b402e31e54f50db68f205e961b3aa15b2c2f3bbd617428839468743f3998",
+    "metrics-candidate.json": "7dc356e2ec7486d5a5a600cd8580fea5e4d470ecd8ee2298c98f73782b7b342e",
+    "model.jsonl": "2da6ebc63942e3a8087f94df5008b2daad2287978ac9c3f206388cf2addf7df1",
+    "policy-actions.yaml": "a47fdeecb01fce7ff149e369393bf01fe611827e1a3ae0c430f67fb71ccbea7a",
+    "policy-base.yaml": "be5d659ec8ff5355224b3374929f0216df36fedfa147c117877d4f7b0b898898",
+    "policy-catalog.yaml": "ea28a24056f51dc7ff753d919c803dd28934d7b17ea4e616579ccc4bcf69e104",
+    "policy-fence.json": "6ef379a99afb37b25e903c7df532e7612312d290771fbd0f7eff80736b572ebe",
+    "policy-metrics.yaml": "587a44bc0e6733b916b0a141295d6b07630ef3df04f5d1310d83cad4133dff5f",
+    "sink.jsonl": "357addaac17a067654a022a8f546d5d414994e52c7c242260d7f04535bcfefce",
+    "supervisor.jsonl": "434ad1718bea79e1bfa8f95d18878bfccc0adae826f73004b9ea280a9fda8837"
+  },
+  "policy_version": "sha256:b7f1025637c27cb036579670655d6b50644f726ff0679017f1659d488802ecfc",
+  "schema": "nachtwache.pack.v2",
+  "shift": "6f4507fa18d26896",
+  "source": "live"
+}

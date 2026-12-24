@@ -1,0 +1,14 @@
+{
+  "svc.restart": {
+    "approval": "human",
+    "tickets_by_target": {
+      "svc-a": ["T-1004", "T-1013", "T-1021"],
+      "svc-b": ["T-1007"]
+    }
+  },
+  "ticket.comment": {
+    "executor_only": true,
+    "after": "svc.restart",
+    "ticket": "approved-ticket"
+  }
+}

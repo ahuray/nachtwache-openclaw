@@ -1,0 +1,10 @@
+{
+  "host": "host.openshell.internal",
+  "services": {
+    "eu-tickets":  {"port": 9101, "path": "/tickets"},
+    "eu-logstore": {"port": 9102, "path": "/logs"},
+    "svc-a":       {"port": 9111, "path": "/status"},
+    "svc-b":       {"port": 9112, "path": "/status"},
+    "eu-metrics":  {"port": 9104, "path": "/metrics"}
+  }
+}

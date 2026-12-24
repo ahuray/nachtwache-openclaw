@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="584" viewBox="0 0 1200 584" role="img" aria-labelledby="evidence-title evidence-desc">
+  <title id="evidence-title">Can the next shift check it?</title>
+  <desc id="evidence-desc">The verifier replays the original approved pack. Editing the request log in a copy fails the hash check, while the original still passes.</desc>
+  <path fill="#faf6ea" d="M0 0H1200V584H0Z"/>
+  <text x="52" y="70" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="42" font-weight="700" text-anchor="start">Can the next shift check it?</text>
+  <text x="1148" y="66" fill="#3f526b" font-family="Liberation Mono, Courier New, monospace" font-size="24" font-weight="500" text-anchor="end">Offline replay</text>
+  <path d="M52 100H1148" stroke="#a8b5bd" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="173" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="500" text-anchor="start">Service logs</text>
+  <circle cx="356" cy="164" r="6" fill="#3f526b" stroke="#3f526b" stroke-width="1"/>
+  <path d="M364 164H400V284H436" stroke="#3f526b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="233" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="500" text-anchor="start">OpenShell logs</text>
+  <circle cx="356" cy="224" r="6" fill="#3f526b" stroke="#3f526b" stroke-width="1"/>
+  <path d="M364 224H400V284H436" stroke="#3f526b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="293" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="500" text-anchor="start">Policy and approvals</text>
+  <circle cx="356" cy="284" r="6" fill="#3f526b" stroke="#3f526b" stroke-width="1"/>
+  <path d="M364 284H400V284H436" stroke="#3f526b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="353" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="500" text-anchor="start">Fence reports</text>
+  <circle cx="356" cy="344" r="6" fill="#3f526b" stroke="#3f526b" stroke-width="1"/>
+  <path d="M364 344H400V284H436" stroke="#3f526b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="413" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="500" text-anchor="start">Handover</text>
+  <circle cx="356" cy="404" r="6" fill="#3f526b" stroke="#3f526b" stroke-width="1"/>
+  <path d="M364 404H400V284H436" stroke="#3f526b" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M404 284H452m-12 -9 12 9 -12 9" stroke="#3f526b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <rect x="456" y="204" width="256" height="160" rx="10" fill="#e4ecea" stroke="#a8b5bd" stroke-width="2"/>
+  <text x="584" y="259" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="29" font-weight="700" text-anchor="middle">Evidence pack</text>
+  <text x="584" y="304" fill="#3f526b" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="middle">Payloads and</text>
+  <text x="584" y="338" fill="#3f526b" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="middle">hash manifest</text>
+  <path d="M712 284H766V206H796 M766 284V372H796" stroke="#3f526b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M780 206H808m-12 -9 12 9 -12 9" stroke="#3f526b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M780 372H808m-12 -9 12 9 -12 9" stroke="#3f526b" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="836" y="178" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start">Original</text>
+  <text x="836" y="222" fill="#006756" font-family="Liberation Mono, Courier New, monospace" font-size="28" font-weight="700" text-anchor="start">Verified</text>
+  <text x="836" y="259" fill="#3f526b" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="start">3 fences recomputed</text>
+  <text x="836" y="344" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="30" font-weight="700" text-anchor="start">Edited copy</text>
+  <text x="836" y="388" fill="#a02d2d" font-family="Liberation Mono, Courier New, monospace" font-size="28" font-weight="700" text-anchor="start">Rejected</text>
+  <text x="836" y="425" fill="#3f526b" font-family="Arial, Liberation Sans, sans-serif" font-size="25" font-weight="500" text-anchor="start">Request log hash differs</text>
+  <path d="M52 480H1148" stroke="#a8b5bd" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+  <text x="52" y="538" fill="#0b1c36" font-family="Arial, Liberation Sans, sans-serif" font-size="26" font-weight="600" text-anchor="start">The original still verifies. A complete rewrite of all records could escape detection.</text>
+</svg>

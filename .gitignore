@@ -1,0 +1,39 @@
+# Personal files of an OpenClaw agent that uses this folder as its workspace
+BOOTSTRAP.md
+IDENTITY.md
+SOUL.md
+USER.md
+MEMORY.md
+/DREAMS.md
+memory/
+.openclaw/
+.claude/
+
+# Generated
+evidence/
+.tools/
+node_modules/
+__pycache__/
+.ruff_cache/
+.venv/
+.playwright-mcp/
+nohup.out
+
+# Credentials. None belong in this repository.
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+.netrc
+.npmrc
+auth-profiles.json
+credentials*.json
+secrets*.json
+
+# Editor and system files
+.DS_Store
+.idea/
+.vscode/
+*.swp
